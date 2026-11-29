@@ -1,12 +1,14 @@
 # tulip-dynamic-partitions-fix
 
+[![Release](https://img.shields.io/badge/Release-v1.0.0-10B981?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Vektor010/tulip-dynamic-partitions-fix/releases/latest)
+[![Telegram](https://img.shields.io/badge/Telegram-NexCore_PC-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/nexcorepc)
 [![Device](https://img.shields.io/badge/Device-Redmi%20Note%206%20Pro%20(Tulip)-blue.svg)](#-device-compatibility)
 [![SoC](https://img.shields.io/badge/SoC-Qualcomm%20Snapdragon%20636-orange.svg)](#-device-compatibility)
 [![Android](https://img.shields.io/badge/Android-15%20%7C%2016%20%7C%2017-green.svg)](#-device-compatibility)
 [![Kernel](https://img.shields.io/badge/Kernel-4.19%20CIP-lightgrey.svg)](#-device-compatibility)
 [![License](https://img.shields.io/badge/License-MIT-brightgreen.svg)](LICENSE)
 
-[🇷🇺 Документация на русском](docs/ru/README.md) | [🇬🇧 English Documentation](docs/en/README.md)
+[🇷🇺 Русская версия](README_RU.md) | **🇺🇸 English** | [🇷🇺 Подробные гайды](docs/ru/README.md) | [🇬🇧 Full Guides](docs/en/README.md)
 
 Open-source toolkit and technical reference for resolving **Error 1 (`update_dynamic_partitions`)** and **Recovery Bootloop** on the **Xiaomi Redmi Note 6 Pro (Tulip / Snapdragon 636)** across retrofitted Android 15, 16, and 17 custom ROMs.
 
@@ -137,3 +139,15 @@ tulip-dynamic-partitions-fix/
 - "fastboot boot recovery.img"
 - "fastboot getvar anti tulip"
 ```
+
+---
+
+<div align="center">
+
+### 📣 Telegram Community — **NexCore PC**
+
+[![Telegram](https://img.shields.io/badge/Telegram-NexCore_PC_%7C_@nexcorepc-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/nexcorepc)
+
+Android tuning, PC performance & software releases: **[https://t.me/nexcorepc](https://t.me/nexcorepc)**
+
+</div>
