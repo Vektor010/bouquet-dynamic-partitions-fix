@@ -11,6 +11,7 @@ param(
 $ErrorActionPreference = "Stop"
 $script:Sw = [System.Diagnostics.Stopwatch]::StartNew()
 $script:EnableDebug = $DebugMode -or ($env:NEXCORE_DEBUG -eq "1")
+$script:AdbExe = $null
 
 function Write-NexCoreLog {
     param(
@@ -28,12 +29,26 @@ function Write-NexCoreLog {
     Write-Host ("[{0,-7}] {1}" -f $Level, $Message) -ForegroundColor $color
 }
 
+function Resolve-AdbExecutable {
+    $cmd = Get-Command "adb" -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+    $repoRoot = Split-Path $PSScriptRoot -Parent
+    $parentRoot = Split-Path $repoRoot -Parent
+    foreach ($candidate in @(
+        (Join-Path $repoRoot "adb\adb.exe"),
+        (Join-Path $parentRoot "adb\adb.exe")
+    )) {
+        if (Test-Path -LiteralPath $candidate -PathType Leaf) { return $candidate }
+    }
+    return $null
+}
+
 function Invoke-AdbCapture {
     param([string]$ShellCmd)
     $prev = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
     try {
-        $res = & adb shell $ShellCmd 2>&1
+        $res = & $script:AdbExe shell $ShellCmd 2>&1
         return ($res | Out-String).TrimEnd()
     } finally {
         $ErrorActionPreference = $prev
@@ -45,9 +60,9 @@ Write-Host "  NexCore | Tulip Android 17 Optimized Collector v1.1" -ForegroundCo
 Write-Host "======================================================================" -ForegroundColor Cyan
 
 try {
-    $adbCmd = Get-Command "adb" -ErrorAction SilentlyContinue
-    if (-not $adbCmd) {
-        Write-NexCoreLog -Level "ERROR" -Message "adb.exe not found in PATH."
+    $script:AdbExe = Resolve-AdbExecutable
+    if (-not $script:AdbExe) {
+        Write-NexCoreLog -Level "ERROR" -Message "adb.exe not found in PATH or local adb/ folder."
         exit 1
     }
 
@@ -55,8 +70,9 @@ try {
     $outDir = Join-Path $repoRoot "diagnostics\android17_optimized"
 
     Write-NexCoreLog -Level "INFO" -Message "Checking ADB device connection..."
-    $devLines = & adb devices 2>$null
-    $dev = $devLines | Select-String "device$"
+    $devLines = & $script:AdbExe devices 2>$null
+    $devPattern = if ([string]::IsNullOrWhiteSpace($env:ANDROID_SERIAL)) { "device$" } else { "^" + [regex]::Escape($env:ANDROID_SERIAL) + "\s+device$" }
+    $dev = $devLines | Select-String $devPattern
     if (-not $dev) {
         Write-NexCoreLog -Level "ERROR" -Message "No authorized ADB device found."
         exit 1

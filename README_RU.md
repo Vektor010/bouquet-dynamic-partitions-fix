@@ -29,8 +29,8 @@
 ## ⚡ Быстрый старт
 
 1. Скачайте готовый архив [**`Tulip-Dynamic-Partitions-Fix-v1.0.0.zip`**](https://github.com/Vektor010/tulip-dynamic-partitions-fix/releases/latest).
-2. Пропатчите ROM-архив: `.\scripts\patch_tulip_dynamic_rom.ps1 -RomZip "C:\path\to\ROM.zip"` (или перетащите ZIP на скрипт).
-3. Подробные команды Fastboot, проверка ARB 4 (`fastboot getvar anti`) и ручной метод hex-правки: [`docs/ru/README.md`](docs/ru/README.md).
+2. Пропатчите ROM-архив: `.\scripts\patch_tulip_dynamic_rom.ps1 -RomZip "C:\path\to\ROM.zip"` (работает даже без установленного Python и 7-Zip).
+3. Подробное руководство по прошивке, F2FS (включая AOSP Recovery без меню), пересборке ZIP и ошибкам: [`docs/ru/FULL_TULIP_A17_GUIDE.md`](docs/ru/FULL_TULIP_A17_GUIDE.md) • [`docs/ru/README.md`](docs/ru/README.md).
 
 ---
 

@@ -105,20 +105,97 @@ try {
         }
     }
 
-    # 3. Fail-Closed Gates
+    Assert-Test "patch_tulip_dynamic_rom.ps1 pure .NET patcher fixes mock ROM ZIP cleanly" {
+        if (-not $script:SessionTempDir) {
+            $script:SessionTempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("NexCore_TulipTests_{0}_{1}" -f $PID, ([Guid]::NewGuid().ToString("N").Substring(0, 8)))
+            New-Item -ItemType Directory -Path $script:SessionTempDir -Force | Out-Null
+        }
+        Add-Type -AssemblyName System.IO.Compression
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        $inZip = Join-Path $script:SessionTempDir "mock_bouquet_rom.zip"
+        $outZip = Join-Path $script:SessionTempDir "mock_bouquet_rom_fixed.zip"
+        if (Test-Path -LiteralPath $inZip) { Remove-Item -LiteralPath $inZip -Force }
+        if (Test-Path -LiteralPath $outZip) { Remove-Item -LiteralPath $outZip -Force }
+
+        $raw = New-Object byte[] 512
+        [Array]::Copy([BitConverter]::GetBytes([uint32]0x414C5030), 0, $raw, 0, 4)
+        [Array]::Copy([BitConverter]::GetBytes([uint16]1), 0, $raw, 4, 2)
+        [Array]::Copy([BitConverter]::GetBytes([uint32]80), 0, $raw, 8, 4)
+        [Array]::Copy([BitConverter]::GetBytes([uint32]128), 0, $raw, 44, 4)
+        [Array]::Copy([BitConverter]::GetBytes([uint64]872415232), 0, $raw, 92, 8)
+        [Array]::Copy([System.Text.Encoding]::ASCII.GetBytes("cust"), 0, $raw, 100, 4)
+
+        $z = [System.IO.Compression.ZipFile]::Open($inZip, [System.IO.Compression.ZipArchiveMode]::Create)
+        try {
+            $e = $z.CreateEntry("unsparse_super_empty.img", [System.IO.Compression.CompressionLevel]::NoCompression)
+            $s = $e.Open(); $s.Write($raw, 0, $raw.Length); $s.Dispose()
+            $e2 = $z.CreateEntry("boot.img", [System.IO.Compression.CompressionLevel]::NoCompression)
+            $b2 = [System.Text.Encoding]::ASCII.GetBytes("BOOT_DATA")
+            $s2 = $e2.Open(); $s2.Write($b2, 0, $b2.Length); $s2.Dispose()
+        } finally { $z.Dispose() }
+
+        $prev = $ErrorActionPreference
+        $ErrorActionPreference = "Continue"
+        try {
+            & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $patcherScript -RomZip $inZip -OutZip $outZip -PreferPurePowerShell 2>&1 | Out-Null
+            if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $outZip)) { return $false }
+        } finally { $ErrorActionPreference = $prev }
+
+        $zr = [System.IO.Compression.ZipFile]::OpenRead($outZip)
+        try {
+            $metaEntries = @($zr.Entries | Where-Object { $_.FullName -eq "unsparse_super_empty.img" })
+            if ($metaEntries.Count -ne 1) { return $false }
+            $ms = New-Object System.IO.MemoryStream
+            $es = $metaEntries[0].Open(); $es.CopyTo($ms); $es.Dispose()
+            $outBytes = $ms.ToArray(); $ms.Dispose()
+            $patchedSize = [BitConverter]::ToUInt64($outBytes, 92)
+            $sha = [System.Security.Cryptography.SHA256]::Create()
+            $tblHash = $sha.ComputeHash($outBytes, 80, 128)
+            $hdrCopy = New-Object byte[] 80
+            [Array]::Copy($outBytes, 0, $hdrCopy, 0, 80)
+            [Array]::Clear($hdrCopy, 12, 32)
+            $hdrHash = $sha.ComputeHash($hdrCopy, 0, 80)
+            $sha.Dispose()
+            $tblOk = ([BitConverter]::ToString($tblHash) -eq [BitConverter]::ToString($outBytes[48..79]))
+            $hdrOk = ([BitConverter]::ToString($hdrHash) -eq [BitConverter]::ToString($outBytes[12..43]))
+            return ($patchedSize -eq 871366656 -and $tblOk -and $hdrOk)
+        } finally { $zr.Dispose() }
+    }
+
+    # 3. Fail-Closed Gates & Batch Script Hygiene
     $optimizeScript = Join-Path $repoRoot "scripts\optimize_android17.ps1"
     $restoreScript = Join-Path $repoRoot "scripts\restore_android17.ps1"
+    $driverCmd = Join-Path $repoRoot "drivers\install_drivers.cmd"
+
+    Assert-Test "drivers\install_drivers.cmd uses fltmc (not net session) and CRLF" {
+        $bytes = [System.IO.File]::ReadAllBytes($driverCmd)
+        $hasBom = ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF)
+        $txt = [System.Text.Encoding]::UTF8.GetString($bytes)
+        return (-not $hasBom -and ($txt -match "fltmc") -and ($txt -notmatch "net session") -and ($txt -match "`r`n"))
+    }
 
     Assert-Test "optimize_android17.ps1 aborts safely when disconnected" {
-        $p = Start-Process powershell -ArgumentList "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$optimizeScript`"" -PassThru -WindowStyle Hidden
-        if (-not $p.WaitForExit(5000)) { try { $p.Kill() } catch {}; return $false }
-        return ($p.ExitCode -ne 0)
+        $prevSerial = $env:ANDROID_SERIAL
+        $env:ANDROID_SERIAL = "NONEXISTENT_TEST_SERIAL_000"
+        try {
+            $p = Start-Process powershell -ArgumentList "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$optimizeScript`"" -PassThru -WindowStyle Hidden
+            if (-not $p.WaitForExit(5000)) { try { $p.Kill() } catch {}; return $false }
+            return ($p.ExitCode -ne 0)
+        } finally {
+            if ($null -eq $prevSerial) { Remove-Item Env:ANDROID_SERIAL -ErrorAction SilentlyContinue } else { $env:ANDROID_SERIAL = $prevSerial }
+        }
     }
 
     Assert-Test "restore_android17.ps1 aborts safely when disconnected" {
-        $p = Start-Process powershell -ArgumentList "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$restoreScript`"" -PassThru -WindowStyle Hidden
-        if (-not $p.WaitForExit(5000)) { try { $p.Kill() } catch {}; return $false }
-        return ($p.ExitCode -ne 0)
+        $prevSerial = $env:ANDROID_SERIAL
+        $env:ANDROID_SERIAL = "NONEXISTENT_TEST_SERIAL_000"
+        try {
+            $p = Start-Process powershell -ArgumentList "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$restoreScript`"" -PassThru -WindowStyle Hidden
+            if (-not $p.WaitForExit(5000)) { try { $p.Kill() } catch {}; return $false }
+            return ($p.ExitCode -ne 0)
+        } finally {
+            if ($null -eq $prevSerial) { Remove-Item Env:ANDROID_SERIAL -ErrorAction SilentlyContinue } else { $env:ANDROID_SERIAL = $prevSerial }
+        }
     }
 
     $script:Sw.Stop()

@@ -14,6 +14,7 @@ $ErrorActionPreference = "Stop"
 $script:Sw = [System.Diagnostics.Stopwatch]::StartNew()
 $script:EnableDebug = $DebugMode -or ($env:NEXCORE_DEBUG -eq "1")
 $script:SessionTempDir = $null
+$script:AdbExe = $null
 
 function Write-NexCoreLog {
     param(
@@ -29,6 +30,20 @@ function Write-NexCoreLog {
         default   { "Gray" }
     }
     Write-Host ("[{0,-7}] {1}" -f $Level, $Message) -ForegroundColor $color
+}
+
+function Resolve-AdbExecutable {
+    $cmd = Get-Command "adb" -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+    $repoRoot = Split-Path $PSScriptRoot -Parent
+    $parentRoot = Split-Path $repoRoot -Parent
+    foreach ($candidate in @(
+        (Join-Path $repoRoot "adb\adb.exe"),
+        (Join-Path $parentRoot "adb\adb.exe")
+    )) {
+        if (Test-Path -LiteralPath $candidate -PathType Leaf) { return $candidate }
+    }
+    return $null
 }
 
 function Clear-NexCoreSessionTemp {
@@ -52,7 +67,7 @@ function Invoke-AdbShell {
     $prev = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
     try {
-        $output = & adb shell $Cmd 2>&1
+        $output = & $script:AdbExe shell $Cmd 2>&1
         return ($output | Out-String).Trim()
     } finally {
         $ErrorActionPreference = $prev
@@ -60,18 +75,20 @@ function Invoke-AdbShell {
 }
 
 Write-Host "======================================================================" -ForegroundColor Cyan
-Write-Host "  NexCore | Tulip Android 17 Rollback Engine v1.2" -ForegroundColor Cyan
+Write-Host "  NexCore | Tulip Android 17 Rollback Engine v1.3" -ForegroundColor Cyan
 Write-Host "======================================================================" -ForegroundColor Cyan
 
 try {
-    $adbCmd = Get-Command "adb" -ErrorAction SilentlyContinue
-    if (-not $adbCmd) {
-        Write-NexCoreLog -Level "ERROR" -Message "adb.exe not found in PATH."
+    $script:AdbExe = Resolve-AdbExecutable
+    if (-not $script:AdbExe) {
+        Write-NexCoreLog -Level "ERROR" -Message "adb.exe not found in PATH or local adb/ folder."
         exit 1
     }
 
     Write-NexCoreLog -Level "INFO" -Message "[1/5] Checking ADB connection & root access..."
-    $devices = (& adb devices 2>$null) | Select-String "device$"
+    $devLines = & $script:AdbExe devices 2>$null
+    $devPattern = if ([string]::IsNullOrWhiteSpace($env:ANDROID_SERIAL)) { "device$" } else { "^" + [regex]::Escape($env:ANDROID_SERIAL) + "\s+device$" }
+    $devices = $devLines | Select-String $devPattern
     if (-not $devices) {
         Write-NexCoreLog -Level "ERROR" -Message "No authorized ADB device detected!"
         exit 1
@@ -92,7 +109,7 @@ try {
     }
     Write-NexCoreLog -Level "SUCCESS" -Message "Connected to $deviceModel (Android $buildVersion) as root."
 
-    # [2/5] Restore packages (query active packages once for fallback lookup)
+    # [2/5] Restore packages
     Write-NexCoreLog -Level "INFO" -Message "[2/5] Restoring debloated packages..."
     $packagesToRestore = @(
         "com.android.se", "org.ifaa.aidl.manager", "io.chaldeaprjkt.gamespace",
@@ -115,7 +132,7 @@ try {
             if ($res -match "installed for user: 0") {
                 Write-NexCoreLog -Level "SUCCESS" -Message "Restored: $pkg"
             } else {
-                Write-NexCoreLog -Level "WARN" -Message "Could not restore ${pkg}: $res"
+                Write-NexCoreLog -Level "WARN" -Message "Could not restore $($pkg): $res"
             }
         }
     }
@@ -132,33 +149,47 @@ try {
         [void](Invoke-AdbShell "settings put global window_animation_scale 1.0")
         [void](Invoke-AdbShell "settings put global transition_animation_scale 1.0")
         [void](Invoke-AdbShell "settings put global animator_duration_scale 1.0")
+        [void](Invoke-AdbShell "settings delete system depth_wallpaper_enabled 2>/dev/null || true")
+        [void](Invoke-AdbShell "settings delete secure notification_row_transparency 2>/dev/null || true")
+        [void](Invoke-AdbShell "settings delete secure notification_row_transparency_lockscreen 2>/dev/null || true")
+        [void](Invoke-AdbShell "setprop persist.sys.sf.disable_blurs 0 2>/dev/null || true")
         [void](Invoke-AdbShell "settings put secure long_press_timeout 400")
         [void](Invoke-AdbShell "device_config put activity_manager_native_boot use_freezer false")
         Write-NexCoreLog -Level "SUCCESS" -Message "Stock UI preferences restored."
     }
 
     # [4/5] Remove persistent service.d script & restore stock kernel params
-    Write-NexCoreLog -Level "INFO" -Message "[4/5] Restoring stock kernel ZRAM & I/O parameters..."
+    Write-NexCoreLog -Level "INFO" -Message "[4/5] Restoring stock kernel ZRAM, scheduler & I/O parameters..."
     $stockRestoreScript = @"
+export PATH=/system/bin:/system/xbin:/vendor/bin:`$PATH
 if [ -e /sys/block/zram0 ]; then
-    swapoff /dev/block/zram0 2>/dev/null
-    echo 1 > /sys/block/zram0/reset 2>/dev/null
-    if grep -q "lzo-rle" /sys/block/zram0/comp_algorithm; then
-        echo lzo-rle > /sys/block/zram0/comp_algorithm
+    swapoff /dev/block/zram0 2>/dev/null || true
+    echo 1 > /sys/block/zram0/reset 2>/dev/null || true
+    if grep -q "lzo-rle" /sys/block/zram0/comp_algorithm 2>/dev/null; then
+        echo lzo-rle > /sys/block/zram0/comp_algorithm 2>/dev/null || true
     fi
-    echo 1932735283 > /sys/block/zram0/disksize
-    mkswap /dev/block/zram0 2>/dev/null
-    swapon /dev/block/zram0 2>/dev/null
+    echo 1932735283 > /sys/block/zram0/disksize 2>/dev/null || true
+    mkswap /dev/block/zram0 >/dev/null 2>&1 || true
+    swapon /dev/block/zram0 2>/dev/null || true
 fi
-echo 60 > /proc/sys/vm/swappiness
-echo 100 > /proc/sys/vm/vfs_cache_pressure
-echo 3 > /proc/sys/vm/page-cluster
-echo 20 > /proc/sys/vm/dirty_ratio
-echo 10 > /proc/sys/vm/dirty_background_ratio
-echo 1 > /proc/sys/vm/stat_interval
+[ -e /proc/sys/vm/swappiness ] && echo 60 > /proc/sys/vm/swappiness 2>/dev/null || true
+[ -e /proc/sys/vm/vfs_cache_pressure ] && echo 100 > /proc/sys/vm/vfs_cache_pressure 2>/dev/null || true
+[ -e /proc/sys/vm/page-cluster ] && echo 3 > /proc/sys/vm/page-cluster 2>/dev/null || true
+[ -e /proc/sys/vm/dirty_ratio ] && echo 20 > /proc/sys/vm/dirty_ratio 2>/dev/null || true
+[ -e /proc/sys/vm/dirty_background_ratio ] && echo 10 > /proc/sys/vm/dirty_background_ratio 2>/dev/null || true
+[ -e /proc/sys/vm/stat_interval ] && echo 1 > /proc/sys/vm/stat_interval 2>/dev/null || true
 if [ -e /sys/block/mmcblk0/queue/scheduler ]; then
-    echo none > /sys/block/mmcblk0/queue/scheduler 2>/dev/null
-    echo 128 > /sys/block/mmcblk0/queue/read_ahead_kb 2>/dev/null
+    echo none > /sys/block/mmcblk0/queue/scheduler 2>/dev/null || true
+fi
+[ -e /sys/block/mmcblk0/queue/read_ahead_kb ] && echo 128 > /sys/block/mmcblk0/queue/read_ahead_kb 2>/dev/null || true
+[ -e /sys/block/mmcblk0/queue/iostats ] && echo 1 > /sys/block/mmcblk0/queue/iostats 2>/dev/null || true
+if [ -e /proc/sys/kernel/sched_downmigrate ] && [ -e /proc/sys/kernel/sched_upmigrate ]; then
+    sysctl -w kernel.sched_upmigrate=96 >/dev/null 2>&1 || true
+    sysctl -w kernel.sched_downmigrate=90 >/dev/null 2>&1 || true
+fi
+if [ -e /proc/sys/kernel/sched_group_downmigrate ] && [ -e /proc/sys/kernel/sched_group_upmigrate ]; then
+    sysctl -w kernel.sched_group_upmigrate=140 >/dev/null 2>&1 || true
+    sysctl -w kernel.sched_group_downmigrate=120 >/dev/null 2>&1 || true
 fi
 "@
     if ($PSCmdlet.ShouldProcess("/data/adb/service.d/99-performance-tuning.sh", "Remove tuning script & restore kernel")) {
@@ -167,11 +198,11 @@ fi
         New-Item -ItemType Directory -Path $script:SessionTempDir -Force | Out-Null
         $tmpRestore = Join-Path $script:SessionTempDir "restore_stock.sh"
         [System.IO.File]::WriteAllText($tmpRestore, $stockRestoreScript.Replace("`r`n", "`n"), [System.Text.Encoding]::ASCII)
-        & adb push $tmpRestore /data/local/tmp/restore_stock.sh | Out-Null
+        & $script:AdbExe push $tmpRestore /data/local/tmp/restore_stock.sh | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "adb push failed with exit code $LASTEXITCODE" }
         [void](Invoke-AdbShell "sh /data/local/tmp/restore_stock.sh")
         [void](Invoke-AdbShell "rm -f /data/local/tmp/restore_stock.sh")
-        Write-NexCoreLog -Level "SUCCESS" -Message "Stock ZRAM & I/O restored."
+        Write-NexCoreLog -Level "SUCCESS" -Message "Stock ZRAM, scheduler & I/O restored."
     }
 
     # [5/5] Optional ART reset
@@ -196,7 +227,7 @@ fi
     Write-NexCoreLog -Level "SUCCESS" -Message ("Baseline configuration restored ({0:N1} ms)." -f $script:Sw.Elapsed.TotalMilliseconds)
     if (-not $SkipReboot -and $PSCmdlet.ShouldProcess($deviceModel, "adb reboot")) {
         Write-NexCoreLog -Level "INFO" -Message "Rebooting device..."
-        & adb reboot
+        & $script:AdbExe reboot
     }
     exit 0
 } catch {
