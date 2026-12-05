@@ -18,6 +18,8 @@
 | **[Каталог ошибок и их решение](ERRORS_AND_SOLUTIONS.md)** | Разбор Error 1, Error 21, bootloop в рекавери, сбоев F2FS и ADB. | Все |
 | **[Ручное исправление архива](MANUAL_PATCH_GUIDE.md)** | Пошаговое изменение байтов cust и расчет хешей без скриптов. | Энтузиасты |
 | **[Автоматический патчер](AUTOMATIC_PATCH_GUIDE.md)** | Использование PowerShell и Python утилит для подготовки ZIP. | Все |
+| **[Порт Whyred -> Tulip и патч исправлений](WHYRED_TO_TULIP_PORTING_AND_PATCH.md)** | Портирование ROM с Redmi Note 5 Pro, разбор гонки PowerHAL, блюра, `Keymaster -38` и recovery-патч. | Портеры и пользователи |
+| **[Отчёт по VoltageOS v4 (EN)](../reference/voltageos-v4/DEVELOPER_REPORT.md)** | Полная инженерная диагностика Android 17 (`VoltageOS 6.0 v4`), баги и патчи для разработчиков. | Разработчики |
 | **[Установка Recovery и прошивка](RECOVERY_INSTALLATION.md)** | Прошивка OrangeFox и TWRP, форматирование Data и F2FS. | Все |
 | **[Резервное копирование и откат](BACKUP_AND_RESTORE.md)** | Создание бэкапов EFS/Modem, восстановление разделов и откат. | Все |
 | **[Часто задаваемые вопросы (FAQ)](FAQ.md)** | Ответы на частые вопросы сообщества и развеивание мифов. | Все |

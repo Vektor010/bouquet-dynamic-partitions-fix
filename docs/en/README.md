@@ -17,6 +17,8 @@ Welcome to the comprehensive technical documentation and toolkit for installing 
 | **[Errors & Solutions Catalog](ERRORS_AND_SOLUTIONS.md)** | Comprehensive troubleshooting for Error 1, bootloops, checksum mismatches, and ADB. | Everyone |
 | **[Manual Binary Patch Guide](MANUAL_PATCH_GUIDE.md)** | Hands-on byte replacement and SHA-256 recalculation without closed scripts. | Advanced Users |
 | **[Automated ROM Patcher](AUTOMATIC_PATCH_GUIDE.md)** | 1-click PowerShell and Python tools for preparing ROM ZIPs. | Everyone |
+| **[Whyred -> Tulip Porting & Fix Patch](WHYRED_TO_TULIP_PORTING_AND_PATCH.md)** | Porting `whyred` ROMs to `tulip`, fixing PowerHAL race, Blur lag, Keymaster `-38`, & recovery patch ZIP. | Porters & Users |
+| **[VoltageOS v4 Engineering Reports](../reference/voltageos-v4/DEVELOPER_REPORT.md)** | Complete 14-section A17 (`VoltageOS 6.0 v4`) hardware, boot, kernel & bug diagnostics. | Developers |
 | **[Recovery Installation Guide](RECOVERY_INSTALLATION.md)** | Button-by-button workflows for OrangeFox and TWRP Recovery, F2FS configuration. | Everyone |
 | **[Backup & Disaster Recovery](BACKUP_AND_RESTORE.md)** | Critical partition protection (EFS/Modem/Persist) and clean stock rollback. | Everyone |
 | **[Frequently Asked Questions (FAQ)](FAQ.md)** | Common community inquiries, myth busting, and hardware clarifications. | Everyone |

@@ -1,6 +1,6 @@
 # tulip-dynamic-partitions-fix
 
-[![Release](https://img.shields.io/badge/Release-v1.0.0-10B981?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Vektor010/tulip-dynamic-partitions-fix/releases/latest)
+[![Release](https://img.shields.io/badge/Release-v2.1.0-10B981?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Vektor010/tulip-dynamic-partitions-fix/releases/latest)
 [![Telegram](https://img.shields.io/badge/Telegram-NexCore_PC-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/nexcorepc)
 [![Device](https://img.shields.io/badge/Device-Redmi%20Note%206%20Pro%20(Tulip)-blue.svg)](#-device-compatibility)
 [![SoC](https://img.shields.io/badge/SoC-Qualcomm%20Snapdragon%20636-orange.svg)](#-device-compatibility)
@@ -83,6 +83,7 @@ fastboot boot recovery.img
 * [Каталог ошибок](docs/ru/ERRORS_AND_SOLUTIONS.md) — Подробный разбор Error 1, bootloop, Error 21.
 * [Ручной способ правки](docs/ru/MANUAL_PATCH_GUIDE.md) — Редактирование в HxD без закрытых скриптов.
 * [Автоматический патчер](docs/ru/AUTOMATIC_PATCH_GUIDE.md) — Использование PowerShell/Python утилит.
+* [Порт Whyred -> Tulip и recovery-патч](docs/ru/WHYRED_TO_TULIP_PORTING_AND_PATCH.md) — Разбор гонки PowerHAL, блюра, `Keymaster -38` и `update-binary` патч.
 * [Установка Recovery и прошивка](docs/ru/RECOVERY_INSTALLATION.md) — Команды Fastboot, OrangeFox и TWRP, F2FS.
 * [Бэкап и откат](docs/ru/BACKUP_AND_RESTORE.md) — Защита IMEI (EFS), откат на стоковую MIUI.
 * [Частые вопросы (FAQ)](docs/ru/FAQ.md) — Ответы на популярные вопросы.
@@ -95,6 +96,8 @@ fastboot boot recovery.img
 * [Errors and Solutions](docs/en/ERRORS_AND_SOLUTIONS.md) — Comprehensive Error 1 & bootloop teardown.
 * [Manual Binary Patch](docs/en/MANUAL_PATCH_GUIDE.md) — Direct HxD hex modification instructions.
 * [Automated Patcher](docs/en/AUTOMATIC_PATCH_GUIDE.md) — PowerShell & Python 1-click workflows.
+* [Whyred -> Tulip Porting & Fix Patch](docs/en/WHYRED_TO_TULIP_PORTING_AND_PATCH.md) — Porting `whyred` ROMs, PowerHAL race fix, blur lag, `Keymaster -38`, and recovery patch ZIP.
+* [VoltageOS v4 Diagnostics](docs/reference/voltageos-v4/DEVELOPER_REPORT.md) — Full 14-section A17 hardware, boot, kernel, and bug audit (`BUGS.md`, `CHANGES.md`, `RECOMMENDED_FIXES.md`).
 * [Recovery Installation & Flashing](docs/en/RECOVERY_INSTALLATION.md) — Fastboot recovery flashing, OrangeFox/TWRP, F2FS.
 * [Backup and Rollback](docs/en/BACKUP_AND_RESTORE.md) — EFS protection, clean MIUI rollback.
 * [FAQ](docs/en/FAQ.md) — Answers to community questions.
@@ -109,7 +112,8 @@ tulip-dynamic-partitions-fix/
 │   ├── ru/                      # Русскоязычная документация (11 руководств)
 │   ├── en/                      # English documentation (11 guides)
 │   ├── diagrams/                # Схемы архитектуры и Mermaid-диаграммы
-│   └── reference/               # Аппаратные замеры и технические отчеты
+│   └── reference/               # Аппаратные замеры и отчёты (вкл. voltageos-v4/)
+├── patch_src/                   # Исходник recovery-патча (update-binary) для Tulip
 ├── drivers/
 │   ├── install_drivers.cmd      # Установщик драйверов Windows в 1 клик
 │   ├── xiaomi_usb_driver/       # Официальные драйверы Xiaomi Technology Inc.
@@ -118,6 +122,7 @@ tulip-dynamic-partitions-fix/
 ├── scripts/
 │   ├── patch_tulip_dynamic_rom.ps1   # PowerShell-обертка с drag-and-drop
 │   ├── patch_tulip_dynamic_rom.py    # Кроссплатформенный бинарный патчер
+│   ├── build_tulip_post_rom_patch.ps1 # Сборка recovery ZIP-патча из patch_src/
 │   ├── optimize_android17.ps1        # Скрипт тонкой настройки Android 17
 │   ├── restore_android17.ps1         # Полный откат изменений оптимизации
 │   └── 99-performance-tuning.sh      # Сервисный скрипт для zram и eMMC

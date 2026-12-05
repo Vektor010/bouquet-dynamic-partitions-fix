@@ -6,7 +6,7 @@
   <img src="assets/branding/cyber_60fps_tulip_banner.svg" alt="Tulip Dynamic Partitions Fix — Redmi Note 6 Pro Android 15–17" width="100%"/>
   <br/><br/>
 
-  [![Release](https://img.shields.io/badge/Release-v1.0.0-10B981?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Vektor010/tulip-dynamic-partitions-fix/releases/latest)
+  [![Release](https://img.shields.io/badge/Release-v2.1.0-10B981?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Vektor010/tulip-dynamic-partitions-fix/releases/latest)
   [![Telegram](https://img.shields.io/badge/Telegram-NexCore_PC-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/nexcorepc)
   [![Device](https://img.shields.io/badge/Device-Redmi%20Note%206%20Pro%20(Tulip)-8B5CF6?style=for-the-badge)](#-паспорт-совместимости)
   [![Android](https://img.shields.io/badge/Android-15%20%7C%2016%20%7C%2017-00F0FF?style=for-the-badge)](#-паспорт-совместимости)
@@ -269,8 +269,9 @@ powershell -ExecutionPolicy Bypass -File .\scripts\collect_android17_optimized.p
 
 ## 📁 Навигация и структура проекта
 
-- **Все русскоязычные гайды (`12` документов):** [📚 Оглавление документации](docs/ru/README.md) • [📖 Единый гайд по Tulip A17](docs/ru/FULL_TULIP_A17_GUIDE.md) • [⚡ Справочник Fastboot](docs/ru/FASTBOOT_CHEAT_SHEET.md)
-- **Скрипты и драйверы:** [`scripts/`](scripts/) • [`drivers/`](drivers/README.md) • [`tests/`](tests/) • [`diagnostics/`](diagnostics/)
+- **Все русскоязычные гайды (`13` документов):** [📚 Оглавление документации](docs/ru/README.md) • [📖 Единый гайд по Tulip A17](docs/ru/FULL_TULIP_A17_GUIDE.md) • [🔧 Порт Whyred -> Tulip и патч](docs/ru/WHYRED_TO_TULIP_PORTING_AND_PATCH.md) • [⚡ Справочник Fastboot](docs/ru/FASTBOOT_CHEAT_SHEET.md)
+- **Отчёты по VoltageOS 6.0 v4 (EN):** [`DEVELOPER_REPORT.md`](docs/reference/voltageos-v4/DEVELOPER_REPORT.md) • [`BUGS.md`](docs/reference/voltageos-v4/BUGS.md) • [`RECOMMENDED_FIXES.md`](docs/reference/voltageos-v4/RECOMMENDED_FIXES.md)
+- **Скрипты, патч и драйверы:** [`scripts/`](scripts/) • [`patch_src/`](patch_src/META-INF/com/google/android/update-binary) • [`drivers/`](drivers/README.md) • [`tests/`](tests/) • [`diagnostics/`](diagnostics/)
 - **Telegram-канал проекта — NexCore PC:** [**https://t.me/nexcorepc**](https://t.me/nexcorepc)
 
 ---

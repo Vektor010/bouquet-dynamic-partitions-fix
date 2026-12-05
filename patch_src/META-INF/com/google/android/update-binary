@@ -1,0 +1,176 @@
+#!/sbin/sh
+# Tulip Post-ROM Fix Patch (Dynamic Partitions)
+# Fixes: PowerHAL late-fs vs on-boot race, UI blur lag on Adreno 509,
+#        init.qcom.power.rc (sda -> mmcblk0), build.prop 0644 perms,
+#        and syncs ro.build.version.security_patch with boot.img OS_PATCH_LEVEL.
+
+OUTFD=/proc/self/fd/$2
+ZIPFILE="$3"
+
+ui_print() {
+  echo "ui_print $1" > "$OUTFD"
+  echo "ui_print" > "$OUTFD"
+}
+
+ui_print "========================================"
+ui_print " Tulip Dynamic ROM Fix Patch (SDM636)   "
+ui_print "========================================"
+
+mkdir -p /mnt/p_sys /mnt/p_prod /mnt/p_sysext /mnt/p_vend
+
+# Ensure clean unmount on exit
+cleanup() {
+  sync
+  umount /mnt/p_sys 2>/dev/null
+  umount /mnt/p_prod 2>/dev/null
+  umount /mnt/p_sysext 2>/dev/null
+  umount /mnt/p_vend 2>/dev/null
+  rmdir /mnt/p_sys /mnt/p_prod /mnt/p_sysext /mnt/p_vend 2>/dev/null
+}
+trap cleanup EXIT
+
+# Helper to mount a logical partition RW
+mount_dyn_rw() {
+  part="$1"
+  mp="$2"
+  blk="/dev/block/mapper/$part"
+  if [ ! -e "$blk" ]; then
+    ui_print "! Logical block $blk not found, skipping $part"
+    return 1
+  fi
+  umount "$mp" 2>/dev/null
+  if ! mount -o rw "$blk" "$mp" 2>/dev/null; then
+    ui_print "! Remounting $part RW failed (RO/shared_blocks?), trying blockdev setrw"
+    blockdev --setrw "$blk" 2>/dev/null
+    mount -o rw "$blk" "$mp" 2>/dev/null || return 1
+  fi
+  return 0
+}
+
+# 1. Read OS_PATCH_LEVEL from boot partition header (bytes 40..43, Android boot v0/v1/v2 os_version)
+BOOT_BLK="/dev/block/bootdevice/by-name/boot"
+BOOT_PATCH=""
+if [ -e "$BOOT_BLK" ]; then
+  # Extract uint32 LE at offset 44 (os_version): lower 7 bits = month, next 4 bits + 2000 = year (bits 10..0)
+  HEX_VER=$(dd if="$BOOT_BLK" bs=1 skip=44 count=4 2>/dev/null | od -An -tx1 | tr -d ' \n')
+  if [ "${#HEX_VER}" -eq 8 ]; then
+    # Little endian bytes b0 b1 b2 b3 -> 0x b3 b2 b1 b0
+    b0=$(echo "$HEX_VER" | cut -c1-2)
+    b1=$(echo "$HEX_VER" | cut -c3-4)
+    val=$((0x${b1}${b0}))
+    # Lower 11 bits: ((year - 2000) << 4) | month
+    ym=$((val & 2047))
+    yr=$(( (ym >> 4) + 2000 ))
+    mo=$((ym & 15))
+    if [ "$mo" -ge 1 ] && [ "$mo" -le 12 ] && [ "$yr" -ge 2020 ]; then
+      [ "$mo" -lt 10 ] && mo="0$mo"
+      BOOT_PATCH="${yr}-${mo}-01"
+      ui_print "- Detected boot.img OS_PATCH_LEVEL: $BOOT_PATCH"
+    fi
+  fi
+fi
+
+# 2. Patch /system (/system/build.prop): blur off + security_patch sync + 0644
+if mount_dyn_rw "system" "/mnt/p_sys"; then
+  SYS_PROP="/mnt/p_sys/system/build.prop"
+  if [ -f "$SYS_PROP" ]; then
+    ui_print "- Patching /system/build.prop (blur off + perms)"
+    cp "$SYS_PROP" /tmp/sys_build.prop
+
+    # Sync security_patch with boot.img if detected
+    if [ -n "$BOOT_PATCH" ]; then
+      sed -i "s/^ro\.build\.version\.security_patch=.*/ro.build.version.security_patch=$BOOT_PATCH/" /tmp/sys_build.prop
+    fi
+
+    # Disable heavy background blur on Adreno 509
+    sed -i 's/^ro\.custom\.blur\.enable=.*/ro.custom.blur.enable=false/' /tmp/sys_build.prop
+    sed -i 's/^persist\.sysui\.disableBlur=.*/persist.sysui.disableBlur=true/' /tmp/sys_build.prop
+    sed -i 's/^ro\.surface_flinger\.supports_background_blur=.*/ro.surface_flinger.supports_background_blur=0/' /tmp/sys_build.prop
+    grep -q '^ro\.surface_flinger\.blur_disabled_by_default=' /tmp/sys_build.prop \
+      && sed -i 's/^ro\.surface_flinger\.blur_disabled_by_default=.*/ro.surface_flinger.blur_disabled_by_default=true/' /tmp/sys_build.prop \
+      || echo 'ro.surface_flinger.blur_disabled_by_default=true' >> /tmp/sys_build.prop
+
+    cat /tmp/sys_build.prop > "$SYS_PROP"
+    chmod 0644 "$SYS_PROP"
+    chown 0:0 "$SYS_PROP"
+    chcon u:object_r:system_file:s0 "$SYS_PROP" 2>/dev/null
+    rm -f /tmp/sys_build.prop
+  fi
+fi
+
+# 3. Patch /product (/product/etc/build.prop): security_patch sync + 0644
+if mount_dyn_rw "product" "/mnt/p_prod"; then
+  PROD_PROP="/mnt/p_prod/etc/build.prop"
+  if [ -f "$PROD_PROP" ]; then
+    ui_print "- Patching /product/etc/build.prop (perms + patch sync)"
+    cp "$PROD_PROP" /tmp/prod_build.prop
+    if [ -n "$BOOT_PATCH" ]; then
+      sed -i "s/^ro\.build\.version\.security_patch=.*/ro.build.version.security_patch=$BOOT_PATCH/" /tmp/prod_build.prop
+    fi
+    cat /tmp/prod_build.prop > "$PROD_PROP"
+    chmod 0644 "$PROD_PROP"
+    chown 0:0 "$PROD_PROP"
+    chcon u:object_r:system_file:s0 "$PROD_PROP" 2>/dev/null
+    rm -f /tmp/prod_build.prop
+  fi
+fi
+
+# 4. Fix /system_ext/etc/build.prop permissions (0644)
+if mount_dyn_rw "system_ext" "/mnt/p_sysext"; then
+  SE_PROP="/mnt/p_sysext/etc/build.prop"
+  if [ -f "$SE_PROP" ]; then
+    ui_print "- Fixing /system_ext/etc/build.prop permissions (0644)"
+    chmod 0644 "$SE_PROP"
+    chown 0:0 "$SE_PROP"
+    chcon u:object_r:system_file:s0 "$SE_PROP" 2>/dev/null
+  fi
+fi
+
+# 5. Patch /vendor: PowerHAL race (vendor.powerhal.config=powerhint_636.json) + init.qcom.power.rc (sda -> mmcblk0)
+if mount_dyn_rw "vendor" "/mnt/p_vend"; then
+  VEND_PROP="/mnt/p_vend/build.prop"
+  POWERHINT_636="/mnt/p_vend/etc/powerhint_636.json"
+  INIT_DEV="/mnt/p_vend/etc/init/hw/init.device.rc"
+  INIT_PWR="/mnt/p_vend/etc/init/hw/init.qcom.power.rc"
+
+  if [ -f "$POWERHINT_636" ] && [ -f "$VEND_PROP" ]; then
+    ui_print "- Fixing PowerHAL race (vendor.powerhal.config=powerhint_636.json)"
+    cp "$VEND_PROP" /tmp/vend_build.prop
+    grep -q '^vendor\.powerhal\.config=' /tmp/vend_build.prop \
+      && sed -i 's/^vendor\.powerhal\.config=.*/vendor.powerhal.config=powerhint_636.json/' /tmp/vend_build.prop \
+      || echo 'vendor.powerhal.config=powerhint_636.json' >> /tmp/vend_build.prop
+    cat /tmp/vend_build.prop > "$VEND_PROP"
+    chmod 0644 "$VEND_PROP"
+    chown 0:0 "$VEND_PROP"
+    chcon u:object_r:vendor_file:s0 "$VEND_PROP" 2>/dev/null
+    rm -f /tmp/vend_build.prop
+  fi
+
+  if [ -f "$POWERHINT_636" ] && [ -f "$INIT_DEV" ]; then
+    if ! grep -q '^on early-init' "$INIT_DEV"; then
+      ui_print "- Adding on init vendor.powerhal.config trigger in init.device.rc"
+      cp "$INIT_DEV" /tmp/init.device.rc
+      printf '\non init\n    setprop vendor.powerhal.config "powerhint_636.json"\n' >> /tmp/init.device.rc
+      cat /tmp/init.device.rc > "$INIT_DEV"
+      chmod 0644 "$INIT_DEV"
+      chown 0:0 "$INIT_DEV"
+      chcon u:object_r:vendor_configs_file:s0 "$INIT_DEV" 2>/dev/null
+      rm -f /tmp/init.device.rc
+    fi
+  fi
+
+  if [ -f "$INIT_PWR" ]; then
+    ui_print "- Fixing /sys/block/sda -> /sys/block/mmcblk0 in init.qcom.power.rc"
+    cp "$INIT_PWR" /tmp/init.qcom.power.rc
+    sed -i 's|/sys/block/sda/|/sys/block/mmcblk0/|g' /tmp/init.qcom.power.rc
+    sed -i 's|write /sys/block/mmcblk0/queue/scheduler cfq|write /sys/block/mmcblk0/queue/scheduler bfq|' /tmp/init.qcom.power.rc
+    cat /tmp/init.qcom.power.rc > "$INIT_PWR"
+    chmod 0644 "$INIT_PWR"
+    chown 0:0 "$INIT_PWR"
+    chcon u:object_r:vendor_configs_file:s0 "$INIT_PWR" 2>/dev/null
+    rm -f /tmp/init.qcom.power.rc
+  fi
+fi
+
+ui_print "Done! Reboot system to apply changes."
+exit 0
