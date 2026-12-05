@@ -10,6 +10,7 @@
 |---|---|---|
 | [`boot-sankernel-1.2.1-perf-noroot-2.2GHz-voltage-v7.img`](boot-sankernel-1.2.1-perf-noroot-2.2GHz-voltage-v7.img) ✅ | Ready **`boot.img`** (`18,632,704` B) extracted from **VoltageOS 6.0 `v7`** (`SanKernel 1.2.1 Perf-noroot`, Dec 1 2026) | `overclock.cpu=1` (**`2.208 / 1.843 GHz`**), `overclock.gpu=1` (`630 MHz`), `zram.resize=2` (`2.00 GB`), no root/debug log overhead (`+6 MB` RAM). *Intended for VoltageOS 6.0 / compatible Android 17 dynamic ramdisks.* |
 | [`SanKernel-sdm660-4.19-tulip-1.2.1-log-aroma.zip`](SanKernel-sdm660-4.19-tulip-1.2.1-log-aroma.zip) | Universal **AnyKernel3 + AROMA** installer (`24,228,112` B, `SanKernel 1.2.1 Perf-log`, Dec 2 2026, `BakaSU + SUSFS`) | Preserves target ROM's own `ramdisk`. Lets you pick `Stock`, `2.2 GHz` (`overclock.cpu=1`), or `2.45 GHz` (`overclock.cpu=2`) + GPU OC + ZRAM + root in recovery. |
+| [`KERNEL_IMPROVEMENTS_FOR_DEV.md`](KERNEL_IMPROVEMENTS_FOR_DEV.md) | **Next Kernel Build Engineering Spec (`v8`)** | Actionable checklist for the kernel developer: non-log + root, `memlat` > `1804 MHz`, `mq-deadline` eMMC, `lz4` ZRAM, `LMh DCVS`, `KGSL`/`TEO`/`WALT` latency patches. |
 
 - **Credits:** `INFIYOP` / `@user_why_red` (`San-Kernel`), `Panda Kernel`, `amarullz` (AROMA), `osm0sis` (AnyKernel3).
 
