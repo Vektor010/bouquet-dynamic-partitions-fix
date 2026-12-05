@@ -13,9 +13,10 @@
 Open-source toolkit, porting handbook, and ready-to-use patches for building, fixing, and optimizing retrofitted dynamic Android 15–17 ports (`whyred -> tulip`, **VoltageOS v7 baseline**) on **Xiaomi Redmi Note 6 Pro (`tulip` / Snapdragon 636)**.
 
 > [!TIP]
-> **Looking to port or upgrade a ROM to `VoltageOS v7` smoothness + ready patches?**
+> **Looking to port or build a clean ROM for `tulip` at `VoltageOS v7` smoothness + ready patches?**
 > - 🇬🇧 **[Beginner's Step-by-Step Porting Guide (`v7` Quality)](docs/en/PORTING_TO_V7_BEGINNER_GUIDE.md)**
 > - 🇷🇺 **[Инструкция для новичков: как сделать порт уровня `v7`](docs/ru/PORTING_TO_V7_BEGINNER_GUIDE.md)**
+> - 🏗 **[ROM Builder Guide (`device/xiaomi/tulip` Source Tree)](docs/en/ROM_BUILDER_SOURCE_GUIDE.md)** • **[🇷🇺 Для сборщиков ROM](docs/ru/ROM_BUILDER_SOURCE_GUIDE.md)**
 > - 📁 **[Ready Patches & Config Templates (`patches/tulip-v7-baseline/`)](patches/tulip-v7-baseline/README.md)**
 > - 📦 **[Universal Recovery Fix Patch `v2.2.0` (`tulip-post-rom-fix-patch.zip`)](tulip-post-rom-fix-patch.zip)**
 
@@ -84,6 +85,7 @@ fastboot boot recovery.img
 
 ### 🇷🇺 Документация (Русский)
 * **[🛠 Гайд для новичков: порт уровня `v7`](docs/ru/PORTING_TO_V7_BEGINNER_GUIDE.md)** — Пошаговая инструкция с нуля: чистка `whyred`, блюр, PowerHAL, eMMC `mq-deadline`, термал + **[готовые патчи `v7/v8`](patches/tulip-v7-baseline/README.md)**.
+* **[🏗 Гайд для сборщиков ROM (исходники)](docs/ru/ROM_BUILDER_SOURCE_GUIDE.md)** — Как сразу убрать мусор и вшить файлы `tulip` в `device.mk` / `BoardConfig.mk`.
 * [Быстрый старт](docs/ru/GETTING_STARTED.md) — Пошаговое руководство для новичков.
 * [Справочник команд Fastboot](docs/ru/FASTBOOT_CHEAT_SHEET.md) — Все команды Fastboot, ARB 4, EDL, решение проблем с USB 3.0.
 * [Совместимость устройств](docs/ru/DEVICE_COMPATIBILITY.md) — Tulip vs Whyred, проверенные ROM.
@@ -98,6 +100,7 @@ fastboot boot recovery.img
 
 ### 🇬🇧 Documentation (English)
 * **[🛠 Beginner Guide: Porting a ROM to `v7` Quality](docs/en/PORTING_TO_V7_BEGINNER_GUIDE.md)** — Step-by-step handbook: purging `whyred`, no-blur, PowerHAL, eMMC `mq-deadline`, thermals + **[ready `v7/v8` patches](patches/tulip-v7-baseline/README.md)**.
+* **[🏗 ROM Builder Source Tree Guide](docs/en/ROM_BUILDER_SOURCE_GUIDE.md)** — Strip `whyred` bloat and integrate `tulip` configs directly in `device.mk` / `BoardConfig.mk`.
 * [Getting Started](docs/en/GETTING_STARTED.md) — Step-by-step guide for beginners.
 * [Fastboot Command Reference](docs/en/FASTBOOT_CHEAT_SHEET.md) — Full Fastboot CLI reference, ARB 4, EDL, USB 3.0 fix.
 * [Device Compatibility](docs/en/DEVICE_COMPATIBILITY.md) — Tulip vs Whyred specs, tested ROMs.
