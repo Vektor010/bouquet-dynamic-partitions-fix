@@ -12,13 +12,6 @@
   [![Android](https://img.shields.io/badge/Android-15%20%7C%2016%20%7C%2017-00F0FF?style=for-the-badge)](#-паспорт-совместимости)
 </div>
 
-> [!TIP]
-> **Как сделать порт или собрать чистую прошивку уровня `VoltageOS v7` без мусора?**
-> - 📖 **[Пошаговая инструкция для новичков (порт уровня `v7`)](docs/ru/PORTING_TO_V7_BEGINNER_GUIDE.md)** — чистка мусора `whyred`, отключение блюра, `PowerHAL`, `schedutil`, ускорение eMMC (`mq-deadline`/`kyber`), термоконтроль, `dexpreopt`.
-> - 🏗 **[Инструкция для сборщиков ROM (встраивание в исходники `device/xiaomi/tulip`)](docs/ru/ROM_BUILDER_SOURCE_GUIDE.md)** — как сразу удалить мусор и вшить все файлы `tulip` на этапе компиляции.
-> - 📁 **[Готовые патчи и шаблоны конфигов (`patches/tulip-v7-baseline/`)](patches/tulip-v7-baseline/README.md)**
-> - 📦 **[Универсальный recovery ZIP-патч `v2.2.0` (`tulip-post-rom-fix-patch.zip`)](tulip-post-rom-fix-patch.zip)** (исходник: [`patch_src/`](patch_src/META-INF/com/google/android/update-binary))
-
 ---
 
 ## 📋 Паспорт совместимости
@@ -44,6 +37,7 @@
 - [📸 Ожидаемый результат](#result)
 - [✅ Как проверить, что всё работает](#verify)
 - [↩️ Как безопасно отменить изменения](#rollback)
+- [🔧 Портирование, ядро с разгоном и сборка ROM](#porting)
 - [❓ Частые ошибки и способы решения](#faq)
 
 ---
@@ -257,6 +251,20 @@ powershell -ExecutionPolicy Bypass -File .\scripts\collect_android17_optimized.p
 
 ---
 
+<a id="porting"></a>
+## 🔧 Портирование, ядро с разгоном и сборка чистых ROM
+
+Когда базовая прошивка и восстановление понятны, здесь собрано всё для тех, кто хочет **довести порт до уровня VoltageOS v7**, поставить **ядро с разгоном** или **собирать ROM из исходников без мусора**:
+
+| Сценарий | Что открыть | Что внутри |
+|---|---|---|
+| **Порт `whyred -> tulip` с нуля (вручную или патчами)** | **[`PORTING_TO_V7_BEGINNER_GUIDE.md`](docs/ru/PORTING_TO_V7_BEGINNER_GUIDE.md)** | Подробная инструкция для новичков: как **самостоятельно вручную** распаковать образы, почистить `whyred`, отключить блюр, поправить `PowerHAL`, `schedutil`, eMMC (`mq-deadline`/`kyber`) и термоконтроль без наших скриптов, либо с готовыми патчами. |
+| **Сборка ROM из исходников (`device/xiaomi/tulip`)** | **[`ROM_BUILDER_SOURCE_GUIDE.md`](docs/ru/ROM_BUILDER_SOURCE_GUIDE.md)** | Как сразу на этапе компиляции вырезать `whyred`-библиотеки/оверлеи, вшить `powerhint_636.json`, `Thermal HAL`, `tulip_cust` и `WITH_DEXPREOPT` (включая `Aperture`). |
+| **Ядро с разгоном (`SanKernel v1.2.1`)** | **[`kernels/`](kernels/README.md)** (`SanKernel-sdm660-4.19-tulip-1.2.1-log-aroma.zip`) | Установщик `AnyKernel3 + AROMA`: выбор **2.2 GHz CPU OC (`overclock.cpu=1`)**, **GPU 630 MHz**, **ZRAM 2 GB** и исправленный датчик батареи `4000mAh`. |
+| **Готовые конфиги и recovery ZIP-патч** | **[`patches/tulip-v7-baseline/`](patches/tulip-v7-baseline/README.md)** • **[`tulip-post-rom-fix-patch.zip`](tulip-post-rom-fix-patch.zip)** | Готовые `powerhint_636.json`, `init.qcom.power.tulip.snippet.rc`, `thermal-engine-tulip.conf`, `tulip_tree_properties.prop`, `clean_whyred_bloat.sh` и recovery-патч `v2.2.0`. |
+
+---
+
 <a id="faq"></a>
 ## ❓ Частые ошибки и способы решения
 
@@ -279,7 +287,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\collect_android17_optimized.p
 - **Готовый гайд по порту уровня `v7` + патчи:** [🛠 Инструкция по порту для новичков (`v7`)](docs/ru/PORTING_TO_V7_BEGINNER_GUIDE.md) • [🏗 Для сборщиков ROM (исходники)](docs/ru/ROM_BUILDER_SOURCE_GUIDE.md) • [📁 Шаблоны и фиксы `v7/v8`](patches/tulip-v7-baseline/README.md) • [📦 ZIP-патч `v2.2.0`](tulip-post-rom-fix-patch.zip)
 - **Все русскоязычные гайды (`14` документов):** [📚 Оглавление документации](docs/ru/README.md) • [📖 Единый гайд по Tulip A17](docs/ru/FULL_TULIP_A17_GUIDE.md) • [🔧 Порт Whyred -> Tulip и патч](docs/ru/WHYRED_TO_TULIP_PORTING_AND_PATCH.md) • [⚡ Справочник Fastboot](docs/ru/FASTBOOT_CHEAT_SHEET.md)
 - **Отчёты по VoltageOS 6.0 v4 (EN):** [`DEVELOPER_REPORT.md`](docs/reference/voltageos-v4/DEVELOPER_REPORT.md) • [`BUGS.md`](docs/reference/voltageos-v4/BUGS.md) • [`RECOMMENDED_FIXES.md`](docs/reference/voltageos-v4/RECOMMENDED_FIXES.md)
-- **Скрипты, патч и драйверы:** [`scripts/`](scripts/) • [`patches/tulip-v7-baseline/`](patches/tulip-v7-baseline/README.md) • [`patch_src/`](patch_src/META-INF/com/google/android/update-binary) • [`drivers/`](drivers/README.md) • [`tests/`](tests/) • [`diagnostics/`](diagnostics/)
+- **Скрипты, ядро, патч и драйверы:** [`kernels/`](kernels/README.md) • [`scripts/`](scripts/) • [`patches/tulip-v7-baseline/`](patches/tulip-v7-baseline/README.md) • [`patch_src/`](patch_src/META-INF/com/google/android/update-binary) • [`drivers/`](drivers/README.md) • [`tests/`](tests/) • [`diagnostics/`](diagnostics/)
 - **Telegram-канал проекта — NexCore PC:** [**https://t.me/nexcorepc**](https://t.me/nexcorepc)
 
 ---

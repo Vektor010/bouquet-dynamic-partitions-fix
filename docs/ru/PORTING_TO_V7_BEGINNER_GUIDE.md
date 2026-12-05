@@ -1,169 +1,266 @@
-[🏠 Главная](../../README_RU.md) › [📚 Документация](README.md) › **Порт прошивки уровня VoltageOS v7 (для новичков)**
+[🏠 Главная](../../README_RU.md) › [📚 Документация](README.md) › **Порт прошивки с нуля и доработка до уровня v7**
 
-# 🛠 Пошаговое руководство для новичков: как портировать прошивку с `whyred` и довести до уровня **VoltageOS v7** на Redmi Note 6 Pro (`tulip`)
+# 🛠 Подробная инструкция: как портировать прошивку с `whyred` на `tulip` (полностью вручную И с помощью патчей)
 
-Этот гайд написан простым языком — даже если вы впервые собираете или перепаковываете прошивку. В основе лежат реальные исправления и замеры с живого **Redmi Note 6 Pro (`tulip`)**, которые превратили сырой порт с лагами в быструю прошивку уровня **VoltageOS 6.0 v7** (`0.00%` джанка при скролле Настроек, загрузка за `41.3 с`, `0` ошибок `whyred` в `/vendor`).
+Эта инструкция написана для новичков и энтузиастов максимально подробно. Вы можете пройти весь путь **полностью руками (без единого нашего скрипта и готового патча — всё расписано по файлам и строкам)**, либо использовать готовые файлы репозитория для экономии времени.
+
+> В основе лежат реальные замеры с **Redmi Note 6 Pro (`tulip`)**, превратившие сырой порт в быструю систему уровня **VoltageOS 6.0 v7** (`0.00%` джанка при скролле Настроек, тёплая загрузка за `41.3 с`, `0` мусора `whyred` в `/vendor`).
+
+---
+
+## 💡 1. Как устроена динамическая прошивка (`ROM.zip`) простыми словами
+
+Внутри любого архива прошивки Android 14–17 лежат:
+
+| Файл в архиве | Что внутри | Зачем это нужно на `tulip` |
+|---|---|---|
+| **`boot.img`** | **Ядро Linux** + `ramdisk`. Управляет CPU, GPU, батареей, ZRAM, памятью. | Без `tulip`-ядра/DTB не работает экран/батарея или тормозит UI. |
+| **`vendor.new.dat.br`** | **Раздел `/vendor` (драйверы):** камера, аудио, Wi-Fi, PowerHAL, термал-конфиги. | Сюда в портах часто попадают `~30 МБ` чужих библиотек от `whyred` и кривые настройки `PowerHAL`/eMMC. |
+| **`product.new.dat.br`** | **Раздел `/product`:** вырез (чёлка), системные приложения, оверлеи RRO (`/product/overlay/`). | Чужие `*__voltage_whyred*` оверлеи вызывают ошибки `idmap2d` при загрузке. |
+| **`system.new.dat.br`** / `system_ext` | **Сама ОС Android**, `SystemUI` (шторка), Настройки, системный `build.prop`. | Здесь отключается тяжёлый блюр для Adreno 509 и включается ускорение `USAP`. |
+| **`super_dummy.img` / `unsparse_super_empty.img`** | **Метаданные разметки `cust`/`super`**. | Главная причина ошибки **`ERROR: 1`** при прошивке: на `whyred` раздел `cust` = `832` МиБ, на `tulip` — `830.8` МиБ. |
+
+---
+
+## 🔧 ЧАСТЬ А. Как распаковать прошивку на ПК (если вы хотите делать всё вручную без готовых патчей)
 
 > [!TIP]
-> **Все готовые патчи и шаблоны уже лежат в репозитории:**
-> - 📁 **[`patches/tulip-v7-baseline/`](../../patches/tulip-v7-baseline/README.md)** — готовые конфиги, свойства, скрипт чистки мусора и термоконфиг.
-> - 📦 **[`tulip-post-rom-fix-patch.zip`](../../tulip-post-rom-fix-patch.zip)** (исходник [`patch_src/`](../../patch_src/META-INF/com/google/android/update-binary)) — универсальный recovery-патч `v2.2.0` (шьётся в OrangeFox сразу после любой совместимой прошивки).
+> Удобнее всего перепаковывать образы в **Linux** или **WSL (Ubuntu под Windows)**, где есть родной `mount -o loop` и права root не сбивают права файлов `build.prop`.
+
+### 1. Распаковка архива и сжатых разделов
+```bash
+mkdir rom_work && cd rom_work
+unzip /path/to/PortROM-whyred.zip
+
+# Распаковываем сжатие Brotli (.br -> .dat) для разделов, которые будем править:
+brotli -d system.new.dat.br
+brotli -d product.new.dat.br
+brotli -d vendor.new.dat.br
+
+# Конвертируем sparse data (.dat + .transfer.list -> сырой .img образ ext4):
+# (утилиту sdat2img.py легко скачать из открытого репозитория xpirt/sdat2img)
+python3 sdat2img.py vendor.transfer.list vendor.new.dat vendor.img
+python3 sdat2img.py product.transfer.list product.new.dat product.img
+python3 sdat2img.py system.transfer.list system.new.dat system.img
+```
+
+### 2. Монтирование образов для редактирования
+```bash
+mkdir -p mnt/vendor mnt/product mnt/system
+# Если в образе не хватает свободных мегабайт (например, в /vendor):
+e2fsck -f vendor.img
+resize2fs vendor.img 690M   # при необходимости расширяем немного в рамках блока
+
+sudo mount -o loop,rw vendor.img mnt/vendor
+sudo mount -o loop,rw product.img mnt/product
+sudo mount -o loop,rw system.img mnt/system
+```
+Теперь вы видите все файлы разделов как обычные папки (`mnt/vendor/`, `mnt/product/`, `mnt/system/`) и можете **сами вносить правки из шагов 1–7 ниже** любым текстовым редактором (`nano`/`vim`).
 
 ---
 
-## 💡 Сначала просто: из чего состоит прошивка (`ROM.zip`)?
+## 🛠 ЧАСТЬ Б. Подробная пошаговая инструкция: все исправления вручную (и быстрые варианты)
 
-Если открыть скачанный ZIP-архив динамической прошивки, внутри вы увидите несколько главных частей:
+### Шаг 1. Исправляем разметку `cust` (`ERROR: 1` в OrangeFox)
+**Зачем:** на `whyred` раздел `cust` равен `872 415 232` байт (`00 00 F0 33` в little-endian), на `tulip` — **`871 366 656` байт (`00 00 E0 33`)**. Из-за 1 МБ разницы установщик падает с `Error 1`.
 
-| Файл в архиве | За что отвечает простыми словами | Почему важно для `tulip` |
-|---|---|---|
-| **`boot.img`** | **Ядро Linux** + загрузчик системы. Управляет CPU, GPU, батареей, ZRAM и драйверами. | Без ядра под `tulip` не работают датчики/батарея или тормозит интерфейс. |
-| **`vendor.new.dat.br`** | **Драйверы железа (`/vendor`)**: камера, звук, Wi-Fi, PowerHAL, конфиги термоконтроля. | В плохих портах здесь лежит мусор от `whyred` и кривые настройки `PowerHAL`/eMMC. |
-| **`product.new.dat.br`** | **Системные приложения и оверлеи (`/product`)**: настройки экрана/выреза (чёлки), оверлеи RRO. | Чужие `*__voltage_whyred*` оверлеи вызывают ошибки `idmap2d` при загрузке. |
-| **`system` / `system_ext`** | **Сама ОС Android**, SystemUI (шторка), Настройки, системные свойства (`build.prop`). | Здесь отключается тяжёлый блюр для Adreno 509 и включается ускорение `USAP`/`dexopt`. |
-| **`super_dummy.img` и `unsparse_super_empty.img`** | **Паспорт разметки `cust` / `super`**. | Если собран под `whyred` (`832` МБ) вместо `tulip` (`830.8` МБ) — при установке вылетает **`ERROR: 1`**. |
-
----
-
-## 🚦 Два способа улучшить прошивку (выберите свой)
-
-- **Способ А — Для обычного пользователя (без сборки с нуля):**
-  1. Прогоните чужой `bouquet`/`whyred` архив через `scripts\patch_tulip_dynamic_rom.ps1` (если при установке вылетает `ERROR: 1`).
-  2. Прошейте прошивку в OrangeFox через `adb sideload`.
-  3. Сразу прошейте готовый патч **[`tulip-post-rom-fix-patch.zip`](../../tulip-post-rom-fix-patch.zip)** (`v2.2.0`) — он автоматически поправит блюр, PowerHAL, eMMC (`mq-deadline`), `schedutil`, права `0644`, `ro.soc.model=SDM636` и `security_patch`.
-- **Способ Б — Для сборщика / портера (сделать идеальный порт уровня v7/v8):**
-  Выполните шаги 1–7 ниже в исходниках дерева устройства (`device/xiaomi/tulip`) или при перепаковке образов, используя готовые файлы из **[`patches/tulip-v7-baseline/`](../../patches/tulip-v7-baseline/)**.
-
----
-
-## 🛠 Пошаговый чеклист доведения порта до уровня v7 (и выше)
-
-### Шаг 1. Исправляем разметку `cust` (чтобы архив вообще прошился)
-Если донор от `whyred` не ставится в OrangeFox с ошибкой `Block device cust size is too small`:
-- Пропустите ZIP через наш скрипт на ПК:
+- **Вручную (без скрипта):**
+  Откройте `unsparse_super_empty.img` и `super_dummy.img` в Hex-редакторе (`HxD` или через Python), найдите последовательность байт `00 00 F0 33` перед именем раздела `cust`, замените на `00 00 E0 33` и **обязательно** пересчитайте обе контрольные суммы `SHA-256` внутри заголовка `liblp` (таблицы смещение `48..79`, затем заголовка `12..43`). Подробная побайтовая схема с примером расписана в **[Руководстве по ручной правке (HxD)](MANUAL_PATCH_GUIDE.md)**.
+- **Быстрый вариант (нашим скриптом):**
   ```powershell
   powershell -ExecutionPolicy Bypass -File .\scripts\patch_tulip_dynamic_rom.ps1 -RomZip "C:\ROM\YourPort.zip"
   ```
-- На выходе получите файл `*-tulip-fixed.zip` с точным размером `tulip_cust` (`871,366,656` байт).
 
 ---
 
-### Шаг 2. Ставим правильное ядро (`boot.img`) и параметры запуска (`cmdline`)
-На Snapdragon 636 со штатным ядром часто не работает датчик заряда (`Charge counter: 0`), мало ZRAM и урезаны частоты.
-1. В эталоне **VoltageOS v7** используется чистое ядро **`SanKernel 1.2.1 Perf-noroot`** со стабильным суточным разгоном (`overclock.cpu=1`, `2.208 / 1.843 GHz` — в стресс-тесте потребляет на **46% меньше** батареи, чем экстремальные `2.45 GHz`, и не даёт сбоев!).
-2. В параметрах командной строки ядра (`BOARD_KERNEL_CMDLINE` в `BoardConfig.mk`):
-   - Добавьте рабочие флаги для `SanKernel`:
-     ```text
-     overclock.cpu=1 overclock.gpu=1 zram.resize=2
+### Шаг 2. Ядро (`boot.img`), разгон (`2.2 GHz`) и параметры запуска (`cmdline`)
+**Зачем:** многие порты идут с урезанным стоковым ядром, где сломан датчик батареи (`Charge counter: 0`), мало ZRAM и низкие частоты.
+
+- **Готовое проверенное ядро с разгоном:** прямо в этом репозитории лежит **[`kernels/SanKernel-sdm660-4.19-tulip-1.2.1-log-aroma.zip`](../../kernels/README.md)** (интерактивный установщик AROMA, в котором можно выбрать **Standard OC `2.2 GHz` CPU + `630 MHz` GPU + `2 GB` ZRAM**, не перепаковывая `boot.img` вручную!).
+- **Если настраиваете `boot.img` / исходники ядра сами (`magiskboot` или `BoardConfig.mk`):**
+  1. Распакуйте `boot.img`:
+     ```bash
+     magiskboot unpack boot.img
+     # Вы увидите header (с cmdline и os_patch_level), kernel и dtb
      ```
-   - **Проверьте `cmdline` на дубликаты и мусор:** в старых сборках дважды писалось `androidboot.super_partition=system` (уберите повтор!) и висел мёртвый флаг `lpm_levels.sleep_disabled=1` (удалите для чистоты Deep Sleep).
-   - Убедитесь, что `ro.build.version.security_patch` в `/system/build.prop` и `/product/etc/build.prop` **строго совпадает** с датой `OS_PATCH_LEVEL` внутри `boot.img` (иначе получите бутлуп с ошибкой `keymaster -38`).
+  2. Посмотрите `cmdline` в файле `header`:
+     - Для `SanKernel` оптимальные флаги: `overclock.cpu=1 overclock.gpu=1 zram.resize=2` (`2.208 / 1.843 GHz` — в стресс-тесте потребляет на **46% меньше**, чем `overclock.cpu=2` `2.45 GHz`, при той же 0% задержке скролла).
+     - Удалите дубликат `androidboot.super_partition=system`, если он встречается 2 раза, и удалите мёртвый флаг `lpm_levels.sleep_disabled=1`.
+  3. **Синхронизация `OS_PATCH_LEVEL` (фикс бутлупа `keymaster -38`):** посмотрите дату патча безопасности внутри `boot.img` (строка `os_patch_level=...` в `magiskboot` или через `unpack_bootimg --boot_img boot.img`), например `2026-11`. В файлах `mnt/system/system/build.prop` и `mnt/product/etc/build.prop` свойство `ro.build.version.security_patch=` **обязано** точно совпадать с этим месяцем (`2026-11-01`).
+  4. Соберите обратно: `magiskboot repack boot.img new-boot.img`.
 
 ---
 
-### Шаг 3. Чистим мусор от `whyred` (главный шаг по экономии места и ошибок)
-В портах с Redmi Note 5 Pro почти всегда остаются десятки лишних библиотек камеры и RRO-оверлеев от чужой модели.
-1. **Что можно и нужно удалять (`~21+ МБ` мусора):**
-   - В `/vendor/lib/`: все файлы `libactuator_whyred_*.so`, `libmmcamera_whyred_*.so`, `libchromatix_whyred_*.so`. *(В `VoltageOS v7` число таких файлов доведено до **0**!)*
-   - В `/product/overlay/`: все пакеты `*__voltage_whyred__auto_generated_rro_product.apk` (особенно `DeviceDiagnostics`, `IntentResolver`, `ManagedProvisioning`, `Seedvault` — они гарантированно валят `idmap2d` при чистой загрузке; в идеале заменить своими оверлеями под `tulip` и удалить все 21+ чужих APK).
-2. **Готовый скрипт очистки для распакованного порта:**
-   Используйте [`patches/tulip-v7-baseline/clean_whyred_bloat.sh`](../../patches/tulip-v7-baseline/clean_whyred_bloat.sh):
-   ```sh
-   chmod +x patches/tulip-v7-baseline/clean_whyred_bloat.sh
-   ./patches/tulip-v7-baseline/clean_whyred_bloat.sh /path/to/vendor /path/to/product
-   ```
-3. **ЧТО ТРОГАТЬ НЕЛЬЗЯ (иначе сломаете загрузку!):**
-   - **НИКОГДА** не удаляйте `/vendor/etc/init/bouquet/tulip.rc` — его подключает `init.qcom.rc` при старте!
-   - **НИКОГДА** не удаляйте и не форматируйте раздел `Cust` (`/dev/block/mmcblk0p63`) в OrangeFox, когда активны динамические разделы.
-   - Не трогайте пары `keymaster`/`gatekeeper` (`.bouquet` / `-qti`), если не проверили в исходниках, кто из них запускается в `.rc`.
+### Шаг 3. Ручная очистка мусора от `whyred`
+**Зачем:** экономит `~21–31 МБ` места и убирает ошибки `idmap2d` и конфликты ресурсов при чистой загрузке.
+
+- **Выполните вручную в распакованных разделах:**
+  ```bash
+  # 1. В /vendor/lib/ удаляем все камеры/актуаторы whyred (в v7 их должно остаться ровно 0):
+  sudo rm -vf mnt/vendor/lib/libactuator_whyred_*.so
+  sudo rm -vf mnt/vendor/lib/libmmcamera_whyred_*.so
+  sudo rm -vf mnt/vendor/lib/libchromatix_whyred_*.so
+
+  # 2. В /product/overlay/ удаляем чужие оверлеи RRO от whyred
+  # (Обязательно удалите хотя бы эти 4 — они гарантированно валят idmap2d на чистом /data):
+  sudo rm -vf mnt/product/overlay/DeviceDiagnostics__voltage_whyred*.apk
+  sudo rm -vf mnt/product/overlay/IntentResolver__voltage_whyred*.apk
+  sudo rm -vf mnt/product/overlay/ManagedProvisioning__voltage_whyred*.apk
+  sudo rm -vf mnt/product/overlay/Seedvault__voltage_whyred*.apk
+  # В идеале (если есть свои оверлеи для tulip): удалить ВСЕ *__voltage_whyred*.apk:
+  sudo rm -vf mnt/product/overlay/*__voltage_whyred*.apk
+  ```
+- **⚠️ ЧТО УДАЛЯТЬ КАТЕГОРИЧЕСКИ НЕЛЬЗЯ:**
+  - `mnt/vendor/etc/init/bouquet/tulip.rc` (подключается при старте из `init.qcom.rc`!).
+  - Пары HAL `keymaster@3.0-service.{bouquet,qti}` и `gatekeeper@1.0-service.{bouquet,qti}` — оставляйте оба, пока не проверите в `.rc`, какой из них реально запускается.
+  - В рекавери OrangeFox **никогда не стирайте `Cust`** (`/dev/block/mmcblk0p63`).
 
 ---
 
-### Шаг 4. Убираем тормоза интерфейса (`0%` джанка как в v7)
-Вот ровно то, что сделало прокрутку и шторку в v7 максимально плавными на слабом GPU Adreno 509:
-1. **Отключите тяжёлый блюр (размытие) с завода (`system.prop`):**
+### Шаг 4. Ручная настройка `vendor.prop`, `system.prop` и отключение блюра
+Откройте файлы редактором и проверьте/допишите следующие строки вручную:
+
+1. **В `mnt/vendor/build.prop`:**
    ```prop
+   # Включает конфиг PowerHAL именно для Snapdragon 636:
+   vendor.powerhal.config=powerhint_636.json
+   # Правильное имя SoC и модели (вместо SDM660 / bouquet):
+   ro.soc.model=SDM636
+   ro.product.vendor.device=tulip
+   ```
+2. **В `mnt/system/system/build.prop` (убирает лаги из-за размытия на Adreno 509 и ускоряет старт приложений):**
+   ```prop
+   # Полностью отключаем тяжёлый фон-блюр KawaseDualFilterV2 (снижает задержки шторки на 40%+):
    ro.surface_flinger.supports_background_blur=0
    ro.surface_flinger.blur_disabled_by_default=true
    ro.custom.blur.enable=false
    persist.sysui.disableBlur=true
+
+   # Ускоряем холодный старт приложений (пул предварительно запущенных процессов Android):
+   dalvik.vm.usap_pool_enabled=true
+   dalvik.vm.usap_refill_threshold=1
+   dalvik.vm.usap_pool_size_max=3
+   dalvik.vm.usap_pool_size_min=1
+   dalvik.vm.usap_pool_refill_delay_ms=3000
+   dalvik.vm.enable_pr_dexopt=true
    ```
-2. **Включите `USAP pool` и предкомпиляцию ART (`dexpreopt`):**
-   - В `system.prop`: `dalvik.vm.usap_pool_enabled=true` + остальные строки из [`tulip_tree_properties.prop`](../../patches/tulip-v7-baseline/tulip_tree_properties.prop).
-   - В `BoardConfig.mk`: **`WITH_DEXPREOPT := true`** и обязательно проверьте, чтобы скомпилировалась не только `SystemUI`/`Settings`/`Launcher3QuickStep`, но и камера **`Aperture`** (`org.lineageos.aperture` — иначе холодный старт камеры занимает почти 1 секунду вместо ~630 мс).
-3. **Анимации `0.5x` с завода (`TulipSettingsProviderOverlay`):**
-   - Пропишите в оверлей `SettingsProvider` **все три** значения `50%` (`0.5x`), а не два:
-     `def_window_animation_scale`, `def_window_transition_scale` **и** `def_animator_duration_scale`.
-4. **Почините `PowerHAL` (`powerhint_636.json` + старт до `late-fs`):**
-   - В `vendor.prop` пропишите: `vendor.powerhal.config=powerhint_636.json` и `ro.soc.model=SDM636` (или запускайте `setprop` в `init.device.rc` на стадии `on early-init`, а не `on boot`!).
-   - Возьмите готовый очищенный **[`patches/tulip-v7-baseline/powerhint_636.json`](../../patches/tulip-v7-baseline/powerhint_636.json)**:
-     - используется современный формат `"Paths": [...]` (`0` ошибок JSON в `libperfmgr`),
-     - добавлена минимальная частота GPU `160000000` (не греет Adreno на `266 MHz` в простое),
-     - потолок `GPUMaxFreq` поднят до `630000000` (раскрывает GPU-разгон `overclock.gpu=1`),
-     - убран сломанный узел `BigCoreCtlMinCpus` (`core_ctl/min_cpus`), который спамит ошибками `fd: -1` на `SanKernel`.
-5. **Настройте частоты `schedutil` в `init.qcom.power.rc`:**
-   Возьмите фрагмент из **[`patches/tulip-v7-baseline/init.qcom.power.tulip.snippet.rc`](../../patches/tulip-v7-baseline/init.qcom.power.tulip.snippet.rc)** (`up_rate_limit_us 0` и `down_rate_limit_us 20000` на `cpu0` и `cpu4`) — частота мгновенно прыгает вверх при касании и не сбрасывается посреди одного 60 Гц кадра.
+3. **В `mnt/vendor/etc/init/hw/init.device.rc` (решение гонки запуска PowerHAL):**
+   Если строчка `setprop vendor.powerhal.config "powerhint_636.json"` стоит внутри `on boot`, PowerHAL запускается на стадии `on late-fs` **раньше**, чем это свойство появится! Перенесите или добавьте блок в самое начало файла:
+   ```rc
+   on early-init
+       setprop vendor.powerhal.config "powerhint_636.json"
+   ```
 
 ---
 
-### Шаг 5. Ускоряем внутреннюю память eMMC (`mmcblk0`)
-В стоковых деревьях SDM636 часто либо перепутано имя диска (`/sys/block/sda` от UFS вместо `/sys/block/mmcblk0`), либо принудительно включён медленный планировщик `bfq` с огромной очередью `nr_requests 256` (как обнаружено даже в VoltageOS v7!).
-
-Исправьте это в `/vendor/etc/init/hw/init.qcom.power.rc` (готовый код есть в [`init.qcom.power.tulip.snippet.rc`](../../patches/tulip-v7-baseline/init.qcom.power.tulip.snippet.rc)):
-```rc
-write /sys/block/mmcblk0/queue/iostats 0
-write /sys/block/mmcblk0/queue/scheduler mq-deadline
-write /sys/block/mmcblk0/queue/nr_requests 64
-write /sys/block/mmcblk0/queue/read_ahead_kb 512
-write /sys/block/mmcblk0/queue/rq_affinity 2
-```
-- **`mq-deadline`** даёт минимальную задержку на мелких 4K-операциях БД (`~64–68 мс`) и быстрый запуск приложений.
-- Если в тестах нужен максимальный пик линейного чтения (`~174 MB/s`, как в экспериментах с ядром Кирилла), используйте **`kyber`** (но убедитесь, что он включён в ядре `CONFIG_MQ_IOSCHED_KYBER=y`).
+### Шаг 5. Ручная правка `powerhint_636.json` (убираем ошибки `libperfmgr` и даём GPU 630 МГц)
+Откройте `mnt/vendor/etc/powerhint_636.json`:
+1. **Проверьте синтаксис узлов:** в новых Android `libperfmgr` требует массив `"Paths": [ "..." ]`, а не `"Path": "..."`.
+2. **GPU на простое (`GPUMinFreq` и `GPUMinClockMhz`):** убедитесь, что в списке есть `160000000` (и `160`), иначе GPU будет греться в простое на `266 MHz`.
+3. **Раскройте разгон GPU (`GPUMaxFreq`):** если ставите ядро с GPU OC, измените `"Values"` узла `GPUMaxFreq` так, чтобы первым шло `"630000000"` (`DefaultIndex: 0`):
+   ```json
+   {
+     "Name": "GPUMaxFreq",
+     "Paths": ["/sys/class/kgsl/kgsl-3d0/devfreq/max_freq"],
+     "Values": ["630000000", "430000000", "370000000"],
+     "DefaultIndex": 0,
+     "ResetOnInit": true
+   }
+   ```
+4. **Если используете `SanKernel`:** в нём отключён драйвер `core_ctl`, поэтому **удалите** из `powerhint_636.json` узел `"BigCoreCtlMinCpus"` (`/sys/devices/system/cpu/cpu4/core_ctl/min_cpus`) и ссылки на него в секции `"Actions"` (`"INTERACTION"` / `"LAUNCH"`). Иначе `logcat` будет спамить ошибками `fd: -1`. *(Готовый пример результата: [`patches/tulip-v7-baseline/powerhint_636.json`](../../patches/tulip-v7-baseline/powerhint_636.json)).*
 
 ---
 
-### Шаг 6. Обязательно включите термоконтроль (чтобы не грелось до `80°C`)
+### Шаг 6. Ручная настройка `schedutil` и быстрой eMMC-памяти в `init.qcom.power.rc`
+Откройте `mnt/vendor/etc/init/hw/init.qcom.power.rc`:
+1. **Замените неверный диск `sda` (UFS) на `mmcblk0` (eMMC):** все пути `/sys/block/sda/` замените на `/sys/block/mmcblk0/`.
+2. **Уберите тормозящий планировщик `bfq`/`cfq` и огромную очередь `256`:** на `tulip` (`eMMC 5.1`) поставьте `mq-deadline` (лучший отклик в 4K) или `kyber` (пиковое линейное чтение `~174 MB/s`), очередь `64` и `read_ahead_kb 512`:
+   ```rc
+   write /sys/block/mmcblk0/queue/iostats 0
+   write /sys/block/mmcblk0/queue/scheduler mq-deadline
+   write /sys/block/mmcblk0/queue/nr_requests 64
+   write /sys/block/mmcblk0/queue/read_ahead_kb 512
+   write /sys/block/mmcblk0/queue/rq_affinity 2
+   ```
+3. **Уберите задержки частоты CPU (`schedutil`):** на оба кластера (`cpu0` и `cpu4`) пропишите:
+   ```rc
+   write /sys/devices/system/cpu/cpu0/cpufreq/schedutil/up_rate_limit_us 0
+   write /sys/devices/system/cpu/cpu0/cpufreq/schedutil/down_rate_limit_us 20000
+   write /sys/devices/system/cpu/cpu4/cpufreq/schedutil/up_rate_limit_us 0
+   write /sys/devices/system/cpu/cpu4/cpufreq/schedutil/down_rate_limit_us 20000
+   ```
+   `up=0` даёт мгновенный отклик на касание, а `down=20000` (20 мс) не даёт частоте упасть посреди отрисовки одного 60 Гц кадра (`16.6 мс`).
+
+---
+
+### Шаг 7. Термоконтроль (`thermal-engine.conf`) — чтобы смартфон не грелся до `80°C`
 > [!CAUTION]
-> Во многих портах `/vendor/etc/thermal-engine.conf` остаётся **пустым файлом на 84 байта**, а служба **`android.hardware.thermal` HAL** вообще отсутствует! При разгоне до `2.2 GHz` телефон за 60 секунд нагрузки разогревается до **`80.6°C` без единого сброса частот**.
+> Откройте `mnt/vendor/etc/thermal-engine.conf`! Если он весит ~84 байта и там написано `# File empty by default.` — **термозащита процессора выключена**, и при разгоне до `2.2 GHz` под нагрузкой процессор доходит до `80.6°C` без троттлинга!
 
-1. Замените пустой 84-байтный `/vendor/etc/thermal-engine.conf` реальным конфигом для `tulip` — готовый файл лежит здесь: **[`patches/tulip-v7-baseline/thermal-engine-tulip.conf`](../../patches/tulip-v7-baseline/thermal-engine-tulip.conf)** (проверен на сенсорах `tsens_tz_sensor1..12` и `quiet_therm`).
-2. Добавьте в сборку `android.hardware.thermal` HAL + VINTF XML, чтобы `PowerHAL` и Android Framework видели температуру и вовремя сбрасывали частоты при перегреве.
-
----
-
-### Шаг 7. Права на `build.prop` перед упаковкой образов
-Если вы перепаковывали файлы вручную в Linux/Windows:
-- На **всех 5** файлах `build.prop` (`/system/system/build.prop`, `/product/etc/build.prop`, `/system_ext/etc/build.prop`, `/vendor/build.prop`, `/odm/etc/build.prop`) должны стоять права **`0644`** (`-rw-r--r-- root root`), а не `0600`!
+- **Что сделать вручную:**
+  Посмотрите в соседней папке: если в `mnt/vendor/etc/` есть файл `thermal-engine-normal.conf` (на ~5.6 КБ, с реальными датчиками `tulip` вроде `tsens_tz_sensor1..12` и `quiet_therm`), проверьте его сенсоры и **скопируйте его содержимое в `mnt/vendor/etc/thermal-engine.conf`** (образец есть в [`patches/tulip-v7-baseline/thermal-engine-tulip.conf`](../../patches/tulip-v7-baseline/thermal-engine-tulip.conf)). При сборке из исходников также обязательно включите `android.hardware.thermal` HAL.
 
 ---
 
-## 📲 Как правильно прошить и проверить готовый порт
+### Шаг 8. Обратная упаковка образов с правами `0644` (КРИТИЧНО!)
+Частая ошибка новичков: отредактированный файл получил права `0600` (`-rw-------`), и Android не пускает к нему системные процессы при загрузке!
 
-1. Перезагрузите телефон в **OrangeFox R11.1 (Dynamic)** для `tulip`.
-2. **Если `adb sideload` зависает или не видится на Windows (конфликт с MTP):** откройте терминал в OrangeFox (или с ПК до запуска sideload) и отключите MTP:
+```bash
+# Перед размонтированием ВСЕГДА выставляем права 0644 и владельца 0:0 на все build.prop и конфиги:
+sudo chmod 0644 mnt/system/system/build.prop mnt/product/etc/build.prop mnt/vendor/build.prop
+sudo chmod 0644 mnt/vendor/etc/powerhint_636.json mnt/vendor/etc/thermal-engine.conf \
+                mnt/vendor/etc/init/hw/init.device.rc mnt/vendor/etc/init/hw/init.qcom.power.rc
+sudo chown 0:0 mnt/system/system/build.prop mnt/product/etc/build.prop mnt/vendor/build.prop \
+               mnt/vendor/etc/powerhint_636.json mnt/vendor/etc/thermal-engine.conf
+
+# Размонтируем и сжимаем обратно (img2sdat + brotli):
+sudo umount mnt/vendor mnt/product mnt/system
+e2fsck -f vendor.img
+python3 img2sdat.py vendor.img -o . -v 4 -p vendor && brotli -q 6 vendor.new.dat -o vendor.new.dat.br
+python3 img2sdat.py product.img -o . -v 4 -p product && brotli -q 6 product.new.dat -o product.new.dat.br
+python3 img2sdat.py system.img -o . -v 4 -p system && brotli -q 6 system.new.dat -o system.new.dat.br
+
+# Упаковываем новый ZIP из содержимого папки (НЕ саму папку целиком!):
+zip -r0 ../PortROM-tulip-v7-manual.zip META-INF/ *.img *.new.dat.br *.transfer.list *.patch.dat install/ flash_super_dummy.sh dynamic_partitions_op_list
+```
+
+---
+
+## ⚡ ЧАСТЬ В. Ручная финальная настройка уже на телефоне (через ADB, без скриптов)
+
+Если вы поставили готовую прошивку и хотите **без всяких скриптов** руками включить максимальную отзывчивость за 10 секунд по `ADB`:
+
+```powershell
+# 1. Отключаем блюр окон и ставим быстрые анимации 0.5x (или 0 для мгновенного отклика):
+adb shell settings put global disable_window_blurs 1
+adb shell settings put global window_animation_scale 0.5
+adb shell settings put global transition_animation_scale 0.5
+adb shell settings put global animator_duration_scale 0.5
+
+# 2. Докомпилируем системные приложения и камеру Aperture (убирает подвисания при первом запуске):
+adb shell cmd package compile -m speed -f org.lineageos.aperture
+adb shell cmd package compile -m speed -f com.android.systemui
+adb shell cmd package compile -m speed -f com.android.settings
+adb shell cmd package compile -m speed -f com.android.launcher3
+```
+
+---
+
+## 📲 Как прошить без ошибок (OrangeFox R11.1 Dynamic)
+
+1. Перезагрузитесь в **OrangeFox R11.1 (Dynamic)** для `tulip`.
+2. Если `adb sideload` не стартует или рвётся из-за MTP на Windows — отключите MTP перед запуском sideload прямо в терминале рекавери (или через ADB):
    ```sh
    twrp set tw_mtp_enabled 0
    setprop sys.usb.config adb
    twrp sideload
    ```
-3. Прошейте прошивку (и при необходимости поверх наш [`tulip-post-rom-fix-patch.zip`](../../tulip-post-rom-fix-patch.zip)):
-   ```powershell
-   adb sideload YourPort-tulip.zip
-   adb sideload tulip-post-rom-fix-patch.zip
-   ```
-4. **Не стирайте `Cust`!** На чистой установке делайте только `Wipe -> Dalvik / Cache / Data` (или `Format Data -> yes` при смене базы).
-5. После загрузки системы проверьте результат через `adb shell`:
+3. На ПК выполните: `adb sideload PortROM-tulip-v7-manual.zip` *(при желании сразу за ним — `kernels/SanKernel-sdm660-4.19-tulip-1.2.1-log-aroma.zip` или универсальный патч `tulip-post-rom-fix-patch.zip`)*.
+4. При чистой установке делайте `Wipe -> Dalvik / Cache / Data` (или `Format Data -> yes`). **Раздел `Cust` НЕ ТРОГАТЬ!**
+5. После загрузки проверьте:
    ```sh
-   # Должно быть: Enforcing, 0.5, 1, SDM636, ZRAM ~2 GB, частота до 2208000 (с SanKernel)
-   getenforce
-   getprop ro.soc.model
-   settings get global disable_window_blurs
-   cat /sys/devices/system/cpu/cpu4/cpufreq/scaling_available_frequencies
-   cat /proc/swaps
-   ```
-   И проверьте плавность прокрутки Настроек (`0%` jank / медиана `< 10 мс`):
-   ```sh
-   dumpsys gfxinfo com.android.settings reset
-   # Поскролльте Настройки вверх-вниз 5 секунд, затем:
-   dumpsys gfxinfo com.android.settings | grep -E "Total frames|Janky|percentile"
+   adb shell "getenforce; getprop ro.soc.model; settings get global disable_window_blurs; cat /proc/swaps"
+   adb shell "dumpsys gfxinfo com.android.settings reset"
+   # Поскролльте Настройки 5 сек и проверьте результат (цель: 0% Janky, 50th <= 10ms):
+   adb shell "dumpsys gfxinfo com.android.settings | grep -E 'Total frames|Janky|percentile'"
    ```

@@ -10,15 +10,7 @@
 
 [🇷🇺 Русская версия](README_RU.md) | **🇺🇸 English** | [🇷🇺 Подробные гайды](docs/ru/README.md) | [🇬🇧 Full Guides](docs/en/README.md)
 
-Open-source toolkit, porting handbook, and ready-to-use patches for building, fixing, and optimizing retrofitted dynamic Android 15–17 ports (`whyred -> tulip`, **VoltageOS v7 baseline**) on **Xiaomi Redmi Note 6 Pro (`tulip` / Snapdragon 636)**.
-
-> [!TIP]
-> **Looking to port or build a clean ROM for `tulip` at `VoltageOS v7` smoothness + ready patches?**
-> - 🇬🇧 **[Beginner's Step-by-Step Porting Guide (`v7` Quality)](docs/en/PORTING_TO_V7_BEGINNER_GUIDE.md)**
-> - 🇷🇺 **[Инструкция для новичков: как сделать порт уровня `v7`](docs/ru/PORTING_TO_V7_BEGINNER_GUIDE.md)**
-> - 🏗 **[ROM Builder Guide (`device/xiaomi/tulip` Source Tree)](docs/en/ROM_BUILDER_SOURCE_GUIDE.md)** • **[🇷🇺 Для сборщиков ROM](docs/ru/ROM_BUILDER_SOURCE_GUIDE.md)**
-> - 📁 **[Ready Patches & Config Templates (`patches/tulip-v7-baseline/`)](patches/tulip-v7-baseline/README.md)**
-> - 📦 **[Universal Recovery Fix Patch `v2.2.0` (`tulip-post-rom-fix-patch.zip`)](tulip-post-rom-fix-patch.zip)**
+Open-source toolkit and technical reference for resolving **Error 1 (`update_dynamic_partitions`)** and **Recovery Bootloop** on the **Xiaomi Redmi Note 6 Pro (Tulip / Snapdragon 636)** across retrofitted Android 15, 16, and 17 custom ROMs.
 
 ---
 
@@ -81,6 +73,19 @@ fastboot boot recovery.img
 
 ---
 
+## 🔧 Porting (`whyred -> tulip`), Overclocked Kernel & Building Clean ROMs
+
+Once you know the basics above, choose the workflow that fits what you want to do:
+
+| Workflow | Guide / Files | Best For |
+|---|---|---|
+| **100% Manual DIY Porting (or with Patches)** | 🇷🇺 [`PORTING_TO_V7_BEGINNER_GUIDE.md`](docs/ru/PORTING_TO_V7_BEGINNER_GUIDE.md) • 🇬🇧 [`PORTING_TO_V7_BEGINNER_GUIDE.md`](docs/en/PORTING_TO_V7_BEGINNER_GUIDE.md) | Step-by-step unpacking, removing `whyred` bloat, no-blur, PowerHAL `paths`, `schedutil`, eMMC `mq-deadline`, and thermal config — **fully manual without scripts OR using ready patches**. |
+| **Building From ROM Source (`device/xiaomi/tulip`)** | 🇷🇺 [`ROM_BUILDER_SOURCE_GUIDE.md`](docs/ru/ROM_BUILDER_SOURCE_GUIDE.md) • 🇬🇧 [`ROM_BUILDER_SOURCE_GUIDE.md`](docs/en/ROM_BUILDER_SOURCE_GUIDE.md) | Strip `whyred` leftovers at build time, integrate `tulip_cust`, `WITH_DEXPREOPT`, `Thermal HAL`, and `0.5x` overlays directly in `device.mk` / `BoardConfig.mk`. |
+| **Custom Overclocked Kernel (`SanKernel 1.2.1`)** | [`kernels/`](kernels/README.md) (`SanKernel-sdm660-4.19-tulip-1.2.1-log-aroma.zip`) | AnyKernel3 + AROMA installer with `2.2 GHz` daily CPU OC (`overclock.cpu=1`), `630 MHz` GPU OC, `2 GB` ZRAM, and fixed `tulip` `4000mAh` fuel gauge. |
+| **Ready Config Templates & Recovery Patch** | [`patches/tulip-v7-baseline/`](patches/tulip-v7-baseline/README.md) • [`tulip-post-rom-fix-patch.zip`](tulip-post-rom-fix-patch.zip) | Drop-in `powerhint_636.json`, `init.qcom.power.tulip.snippet.rc`, `thermal-engine-tulip.conf`, or 1-flash recovery ZIP patch `v2.2.0`. |
+
+---
+
 ## 🧭 Navigation & Documentation Index
 
 ### 🇷🇺 Документация (Русский)
@@ -127,6 +132,7 @@ tulip-dynamic-partitions-fix/
 │   └── reference/               # Аппаратные замеры и отчёты (вкл. voltageos-v4/)
 ├── patches/
 │   └── tulip-v7-baseline/       # Готовые шаблоны и конфиги (powerhint_636, schedutil+eMMC, thermal, props)
+├── kernels/                     # Ядро с разгоном SanKernel v1.2.1 (AROMA: 2.2/2.45 GHz CPU, GPU OC, ZRAM)
 ├── patch_src/                   # Исходник recovery-патча v2.2.0 (update-binary) для Tulip
 ├── tulip-post-rom-fix-patch.zip # Готовый recovery ZIP-патч v2.2.0 для OrangeFox/TWRP
 ├── drivers/
