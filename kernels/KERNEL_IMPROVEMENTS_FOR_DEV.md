@@ -17,10 +17,11 @@
 ## 2. Priority Kernel Improvements for Next Release (`v8`)
 
 > [!NOTE]
-> **Verification boundary on `v7`:** Because the current `v7` build is `user` + `-noroot`, live root-only nodes (`/proc/config.gz`, `dmesg`, `/sys/block/mmcblk0/queue/scheduler`, `/sys/block/zram0/comp_algorithm`, `mem_latency/freq_map`) could not be read from shell. Items below indicate exact checks to inspect/apply in the kernel source tree.
+> **Verification boundary on `v7`:** Because the current `v7` build is `user` + `-noroot`, live root-only nodes (`/proc/config.gz`, `dmesg`, `/sys/block/mmcblk0/queue/scheduler`, `/sys/block/zram0/comp_algorithm`, `/sys/class/kgsl/kgsl-3d0/*`, `mem_latency/freq_map`) returned `Permission denied` from shell and could not be inspected live. Additionally, **GPU `630 MHz` (`overclock.gpu=1`) stability was NOT verified under a sustained 3D GPU stress load** (only UI rendering and passive thermal rise during 60s CPU load were measured). Items below indicate exact checks to verify/apply in the kernel tree.
 
 | Priority | Subsystem | Specific Change / Check in Kernel Tree | Why It Helps (`tulip` / A17) |
 |---|---|---|---|
+| **P1** | **Verify & Stabilize GPU `630 MHz` (`overclock.gpu=1`)** | Confirm `gpucc` / Adreno 509 OPP voltage corner (`NOM` / `NOM_PLUS`) & thermal throttling (`gpu-usr`) hold **`630000000` Hz** reliably under sustained 3D GPU load without artifacts, GPU resets, or excessive voltage sag *(and if `630 MHz` proves unstable on weak bins, evaluate `585–588 MHz` at stock `NOM` voltage)*. | `v7` passes `overclock.gpu=1` and sets `GPUMaxFreq = 630000000` in `powerhint_636.json`, but `-noroot` blocks reading `kgsl-3d0/devfreq/*` and no sustained 3D GPU stress test has been run yet. |
 | **P1** | **Root Without `-log` Overhead** | Build **`non-log` variant WITH root (`KernelSU` / `BakaSU + SUSFS`)** instead of pairing root only with `-log` debug builds. | Preserves the `+6 MB` RAM gain and clean zero-debug-overhead responsiveness of `v7` while giving testers/users root access (needed to inspect sysfs & tune/profile). |
 | **P1** | **DDR / `memlat` Scaling Above `1804 MHz`** | Inspect `qcom,core-dev-table` under `cpu4_cpu_ddr_latmon` (`arch/arm64/boot/dts/vendor/qcom/sdm660.dtsi`): verify `1958 / 2150 / 2208 MHz` Big-cluster OPPs map cleanly up to peak DDR bandwidth (`~6881`) instead of capping at `1804 MHz`. | On `v7`, Settings scrolling is `0.00%` jank, but **Settings submenu transitions still hit `25.79%` jank (`300–550 ms` spikes, `18` frames in `GPU 4950 ms`)**. Eliminating DDR bus starvation during Activity bursts directly cuts frame stalls. |
 | **P1** | **Hardware Thermal Protection (`LMh DCVS`) + DTS Thermal** | Verify `CONFIG_QTI_THERMAL_LIMITS_DCVS=y` (`lmh_dcvs0/1`) and `sdm660-thermal.dtsi` cooling maps are enabled alongside a real ROM `thermal-engine.conf` + `Thermal HAL`. | Current 60s `2.208 GHz` stress test climbs to **`80.6°C` (`cpu-1-3-usr`) / `78.4°C` (`gpu-usr`)** with **zero throttling** when paired with the empty `84`-byte ROM stub. |
@@ -39,6 +40,7 @@
 cat /sys/devices/system/cpu/cpufreq/policy0/scaling_available_frequencies
 cat /sys/devices/system/cpu/cpufreq/policy4/scaling_available_frequencies
 cat /sys/class/kgsl/kgsl-3d0/gpu_available_frequencies
+cat /sys/class/kgsl/kgsl-3d0/devfreq/max_freq
 cat /sys/class/devfreq/soc:qcom,cpu4-cpu-ddr-lat/mem_latency/freq_map 2>/dev/null
 
 # 2. Confirm ZRAM algorithm, KSM disabled, eMMC queue, and hardware LMh DCVS
