@@ -10,6 +10,8 @@
 
 | Раздел | Описание | Для кого |
 | :--- | :--- | :--- |
+| **[🛠 Гайд для новичков: порт уровня v7](PORTING_TO_V7_BEGINNER_GUIDE.md)** | Простая пошаговая инструкция как довести любой порт до уровня VoltageOS v7 (`0%` джанка, чистый vendor, eMMC, термал) + готовые патчи. | Новички и портеры |
+| **[📁 Готовые патчи и шаблоны v7/v8](../../patches/tulip-v7-baseline/README.md)** | `powerhint_636.json`, `init.qcom.power.rc` (`schedutil` + `mq-deadline`), `thermal-engine-tulip.conf`, `tulip_tree_properties.prop`, `clean_whyred_bloat.sh`. | Портеры и сборщики |
 | **[Полный гайд по Tulip A17](FULL_TULIP_A17_GUIDE.md)** | Всё в одном: драйверы, OrangeFox, F2FS без GUI, пересборка ZIP, ошибки. | Все |
 | **[Быстрый старт](GETTING_STARTED.md)** | Пошаговый план действий от разблокировки до первого запуска. | Новички |
 | **[Справочник команд Fastboot](FASTBOOT_CHEAT_SHEET.md)** | Все команды Fastboot, ARB 4, EDL, решение проблем с USB 3.0 на AMD. | Все |

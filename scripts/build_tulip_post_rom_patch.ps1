@@ -5,11 +5,14 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$OutputZip = (Join-Path (Split-Path $PSScriptRoot -Parent) "tulip-post-rom-fix-patch.zip")
+    [string]$OutputZip = ""
 )
 
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path $PSScriptRoot -Parent
+if ([string]::IsNullOrWhiteSpace($OutputZip)) {
+    $OutputZip = Join-Path $repoRoot "tulip-post-rom-fix-patch.zip"
+}
 $srcRoot = Join-Path $repoRoot "patch_src"
 $ubPath = Join-Path $srcRoot "META-INF\com\google\android\update-binary"
 $usPath = Join-Path $srcRoot "META-INF\com\google\android\updater-script"

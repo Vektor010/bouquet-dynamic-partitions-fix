@@ -1,0 +1,57 @@
+# ==============================================================================
+# Ready-to-Copy Device Tree Properties for Xiaomi Redmi Note 6 Pro (tulip)
+# Verified on VoltageOS 6.0 v7 (Android 17 / SDM636 / Adreno 509 / SanKernel)
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# 1. vendor.prop (PRODUCT_VENDOR_PROPERTIES)
+# ------------------------------------------------------------------------------
+# Load SDM636 PowerHAL config BEFORE vendor.power-hal-aidl starts at on late-fs
+vendor.powerhal.config=powerhint_636.json
+
+# Correct SoC and device identity
+ro.soc.model=SDM636
+ro.product.vendor.device=tulip
+
+# ------------------------------------------------------------------------------
+# 2. system.prop / product.prop (PRODUCT_SYSTEM_PROPERTIES)
+# ------------------------------------------------------------------------------
+# Disable heavy KawaseDualFilterV2 / window blurs on Adreno 509 GPU out-of-the-box
+ro.surface_flinger.supports_background_blur=0
+ro.surface_flinger.blur_disabled_by_default=true
+ro.custom.blur.enable=false
+persist.sysui.disableBlur=true
+
+# Enable USAP pool & PR dexopt for faster app launch on 4 GB RAM
+dalvik.vm.usap_pool_enabled=true
+dalvik.vm.usap_refill_threshold=1
+dalvik.vm.usap_pool_size_max=3
+dalvik.vm.usap_pool_size_min=1
+dalvik.vm.usap_pool_refill_delay_ms=3000
+dalvik.vm.enable_pr_dexopt=true
+
+# ART compiler filters
+pm.dexopt.install=speed-profile
+pm.dexopt.bg-dexopt=speed-profile
+pm.dexopt.ab-ota=speed-profile
+pm.dexopt.shared=speed
+
+# ------------------------------------------------------------------------------
+# 3. BoardConfig.mk / device.mk Make Flags (for ROM Builders)
+# ------------------------------------------------------------------------------
+# Precompile SystemUI, Settings, Launcher3QuickStep, Aperture, FaceUnlock:
+#   WITH_DEXPREOPT := true
+#   DONT_DEXPREOPT_PREBUILTS := false
+#
+# Clean SanKernel 1.2.1 daily OC cmdline (2.208 GHz Big / 1.843 GHz Little, 630 MHz GPU, 2GB ZRAM):
+#   overclock.cpu=1 overclock.gpu=1 zram.resize=2
+#
+# Avoid duplicate "androidboot.super_partition=system" and drop dead "lpm_levels.sleep_disabled=1"
+
+# ------------------------------------------------------------------------------
+# 4. TulipSettingsProviderOverlay XML defaults (packages/.../SettingsProvider)
+# ------------------------------------------------------------------------------
+# Include ALL THREE animation scales in res/values/defaults.xml:
+#   <fraction name="def_window_animation_scale">50%</fraction>
+#   <fraction name="def_window_transition_scale">50%</fraction>
+#   <fraction name="def_animator_duration_scale">50%</fraction>

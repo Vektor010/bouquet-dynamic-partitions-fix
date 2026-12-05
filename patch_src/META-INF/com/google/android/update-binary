@@ -1,35 +1,48 @@
 #!/sbin/sh
-# Tulip Post-ROM Fix Patch (Dynamic Partitions)
-# Fixes: PowerHAL late-fs vs on-boot race, UI blur lag on Adreno 509,
-#        init.qcom.power.rc (sda -> mmcblk0), build.prop 0644 perms,
+# Tulip Post-ROM Fix Patch v2.2.0 (Dynamic Partitions - SDM636)
+# Safe recovery ZIP flashable after any whyred/bouquet/tulip dynamic ROM.
+# Fixes: PowerHAL early-init/late-fs race, UI blur lag on Adreno 509,
+#        USAP pool, schedutil rate limits (0/20000), eMMC mmcblk0 scheduler
+#        (bfq/cfq -> mq-deadline, nr_requests 64, read_ahead_kb 512),
+#        ro.soc.model=SDM636, broken idmap2d whyred overlays, build.prop 0644 perms,
 #        and syncs ro.build.version.security_patch with boot.img OS_PATCH_LEVEL.
 
 OUTFD=/proc/self/fd/$2
-ZIPFILE="$3"
 
 ui_print() {
   echo "ui_print $1" > "$OUTFD"
   echo "ui_print" > "$OUTFD"
 }
 
+# Helper: update existing key=val or append if missing
+set_prop_line() {
+  file="$1"
+  key="$2"
+  val="$3"
+  if grep -q "^${key}=" "$file"; then
+    sed -i "s|^${key}=.*|${key}=${val}|" "$file"
+  else
+    printf '%s=%s\n' "$key" "$val" >> "$file"
+  fi
+}
+
 ui_print "========================================"
-ui_print " Tulip Dynamic ROM Fix Patch (SDM636)   "
+ui_print " Tulip Dynamic ROM Fix Patch v2.2.0     "
 ui_print "========================================"
 
-mkdir -p /mnt/p_sys /mnt/p_prod /mnt/p_sysext /mnt/p_vend
+mkdir -p /mnt/p_sys /mnt/p_prod /mnt/p_sysext /mnt/p_vend /mnt/p_odm
 
-# Ensure clean unmount on exit
 cleanup() {
   sync
   umount /mnt/p_sys 2>/dev/null
   umount /mnt/p_prod 2>/dev/null
   umount /mnt/p_sysext 2>/dev/null
   umount /mnt/p_vend 2>/dev/null
-  rmdir /mnt/p_sys /mnt/p_prod /mnt/p_sysext /mnt/p_vend 2>/dev/null
+  umount /mnt/p_odm 2>/dev/null
+  rmdir /mnt/p_sys /mnt/p_prod /mnt/p_sysext /mnt/p_vend /mnt/p_odm 2>/dev/null
 }
 trap cleanup EXIT
 
-# Helper to mount a logical partition RW
 mount_dyn_rw() {
   part="$1"
   mp="$2"
@@ -40,55 +53,45 @@ mount_dyn_rw() {
   fi
   umount "$mp" 2>/dev/null
   if ! mount -o rw "$blk" "$mp" 2>/dev/null; then
-    ui_print "! Remounting $part RW failed (RO/shared_blocks?), trying blockdev setrw"
     blockdev --setrw "$blk" 2>/dev/null
     mount -o rw "$blk" "$mp" 2>/dev/null || return 1
   fi
   return 0
 }
 
-# 1. Read OS_PATCH_LEVEL from boot partition header (bytes 40..43, Android boot v0/v1/v2 os_version)
+# 1. Read OS_PATCH_LEVEL from boot partition header (offset 44..47, LE uint32 os_version)
 BOOT_BLK="/dev/block/bootdevice/by-name/boot"
 BOOT_PATCH=""
 if [ -e "$BOOT_BLK" ]; then
-  # Extract uint32 LE at offset 44 (os_version): lower 7 bits = month, next 4 bits + 2000 = year (bits 10..0)
   HEX_VER=$(dd if="$BOOT_BLK" bs=1 skip=44 count=4 2>/dev/null | od -An -tx1 | tr -d ' \n')
   if [ "${#HEX_VER}" -eq 8 ]; then
-    # Little endian bytes b0 b1 b2 b3 -> 0x b3 b2 b1 b0
     b0=$(echo "$HEX_VER" | cut -c1-2)
     b1=$(echo "$HEX_VER" | cut -c3-4)
     val=$((0x${b1}${b0}))
-    # Lower 11 bits: ((year - 2000) << 4) | month
     ym=$((val & 2047))
     yr=$(( (ym >> 4) + 2000 ))
     mo=$((ym & 15))
     if [ "$mo" -ge 1 ] && [ "$mo" -le 12 ] && [ "$yr" -ge 2020 ]; then
       [ "$mo" -lt 10 ] && mo="0$mo"
       BOOT_PATCH="${yr}-${mo}-01"
-      ui_print "- Detected boot.img OS_PATCH_LEVEL: $BOOT_PATCH"
+      ui_print "- Detected boot OS_PATCH_LEVEL: $BOOT_PATCH"
     fi
   fi
 fi
 
-# 2. Patch /system (/system/build.prop): blur off + security_patch sync + 0644
+# 2. Patch /system: blur off + USAP pool + security_patch sync + 0644
 if mount_dyn_rw "system" "/mnt/p_sys"; then
   SYS_PROP="/mnt/p_sys/system/build.prop"
   if [ -f "$SYS_PROP" ]; then
-    ui_print "- Patching /system/build.prop (blur off + perms)"
+    ui_print "- Patching /system/build.prop (no-blur + USAP + perms)"
     cp "$SYS_PROP" /tmp/sys_build.prop
 
-    # Sync security_patch with boot.img if detected
-    if [ -n "$BOOT_PATCH" ]; then
-      sed -i "s/^ro\.build\.version\.security_patch=.*/ro.build.version.security_patch=$BOOT_PATCH/" /tmp/sys_build.prop
-    fi
-
-    # Disable heavy background blur on Adreno 509
-    sed -i 's/^ro\.custom\.blur\.enable=.*/ro.custom.blur.enable=false/' /tmp/sys_build.prop
-    sed -i 's/^persist\.sysui\.disableBlur=.*/persist.sysui.disableBlur=true/' /tmp/sys_build.prop
-    sed -i 's/^ro\.surface_flinger\.supports_background_blur=.*/ro.surface_flinger.supports_background_blur=0/' /tmp/sys_build.prop
-    grep -q '^ro\.surface_flinger\.blur_disabled_by_default=' /tmp/sys_build.prop \
-      && sed -i 's/^ro\.surface_flinger\.blur_disabled_by_default=.*/ro.surface_flinger.blur_disabled_by_default=true/' /tmp/sys_build.prop \
-      || echo 'ro.surface_flinger.blur_disabled_by_default=true' >> /tmp/sys_build.prop
+    [ -n "$BOOT_PATCH" ] && set_prop_line /tmp/sys_build.prop "ro.build.version.security_patch" "$BOOT_PATCH"
+    set_prop_line /tmp/sys_build.prop "ro.custom.blur.enable" "false"
+    set_prop_line /tmp/sys_build.prop "persist.sysui.disableBlur" "true"
+    set_prop_line /tmp/sys_build.prop "ro.surface_flinger.supports_background_blur" "0"
+    set_prop_line /tmp/sys_build.prop "ro.surface_flinger.blur_disabled_by_default" "true"
+    set_prop_line /tmp/sys_build.prop "dalvik.vm.usap_pool_enabled" "true"
 
     cat /tmp/sys_build.prop > "$SYS_PROP"
     chmod 0644 "$SYS_PROP"
@@ -98,24 +101,31 @@ if mount_dyn_rw "system" "/mnt/p_sys"; then
   fi
 fi
 
-# 3. Patch /product (/product/etc/build.prop): security_patch sync + 0644
+# 3. Patch /product: security_patch sync + remove known idmap2d-crashing whyred RROs + 0644
 if mount_dyn_rw "product" "/mnt/p_prod"; then
   PROD_PROP="/mnt/p_prod/etc/build.prop"
   if [ -f "$PROD_PROP" ]; then
     ui_print "- Patching /product/etc/build.prop (perms + patch sync)"
     cp "$PROD_PROP" /tmp/prod_build.prop
-    if [ -n "$BOOT_PATCH" ]; then
-      sed -i "s/^ro\.build\.version\.security_patch=.*/ro.build.version.security_patch=$BOOT_PATCH/" /tmp/prod_build.prop
-    fi
+    [ -n "$BOOT_PATCH" ] && set_prop_line /tmp/prod_build.prop "ro.build.version.security_patch" "$BOOT_PATCH"
     cat /tmp/prod_build.prop > "$PROD_PROP"
     chmod 0644 "$PROD_PROP"
     chown 0:0 "$PROD_PROP"
     chcon u:object_r:system_file:s0 "$PROD_PROP" 2>/dev/null
     rm -f /tmp/prod_build.prop
   fi
+
+  # Remove only proven broken whyred overlays that fail idmap2d on clean boot
+  for broken_rro in DeviceDiagnostics IntentResolver ManagedProvisioning Seedvault; do
+    apk="/mnt/p_prod/overlay/${broken_rro}__voltage_whyred__auto_generated_rro_product.apk"
+    if [ -f "$apk" ]; then
+      ui_print "- Removing broken whyred overlay: ${broken_rro}"
+      rm -f "$apk"
+    fi
+  done
 fi
 
-# 4. Fix /system_ext/etc/build.prop permissions (0644)
+# 4. Fix /system_ext & /odm build.prop permissions (0644)
 if mount_dyn_rw "system_ext" "/mnt/p_sysext"; then
   SE_PROP="/mnt/p_sysext/etc/build.prop"
   if [ -f "$SE_PROP" ]; then
@@ -126,19 +136,27 @@ if mount_dyn_rw "system_ext" "/mnt/p_sysext"; then
   fi
 fi
 
-# 5. Patch /vendor: PowerHAL race (vendor.powerhal.config=powerhint_636.json) + init.qcom.power.rc (sda -> mmcblk0)
+if mount_dyn_rw "odm" "/mnt/p_odm"; then
+  ODM_PROP="/mnt/p_odm/etc/build.prop"
+  if [ -f "$ODM_PROP" ]; then
+    chmod 0644 "$ODM_PROP"
+    chown 0:0 "$ODM_PROP"
+    chcon u:object_r:vendor_file:s0 "$ODM_PROP" 2>/dev/null
+  fi
+fi
+
+# 5. Patch /vendor: SDM636 prop + PowerHAL timing + schedutil (0/20000) + eMMC mq-deadline
 if mount_dyn_rw "vendor" "/mnt/p_vend"; then
   VEND_PROP="/mnt/p_vend/build.prop"
   POWERHINT_636="/mnt/p_vend/etc/powerhint_636.json"
   INIT_DEV="/mnt/p_vend/etc/init/hw/init.device.rc"
   INIT_PWR="/mnt/p_vend/etc/init/hw/init.qcom.power.rc"
 
-  if [ -f "$POWERHINT_636" ] && [ -f "$VEND_PROP" ]; then
-    ui_print "- Fixing PowerHAL race (vendor.powerhal.config=powerhint_636.json)"
+  if [ -f "$VEND_PROP" ]; then
+    ui_print "- Updating /vendor/build.prop (SDM636 + PowerHAL + perms)"
     cp "$VEND_PROP" /tmp/vend_build.prop
-    grep -q '^vendor\.powerhal\.config=' /tmp/vend_build.prop \
-      && sed -i 's/^vendor\.powerhal\.config=.*/vendor.powerhal.config=powerhint_636.json/' /tmp/vend_build.prop \
-      || echo 'vendor.powerhal.config=powerhint_636.json' >> /tmp/vend_build.prop
+    set_prop_line /tmp/vend_build.prop "ro.soc.model" "SDM636"
+    [ -f "$POWERHINT_636" ] && set_prop_line /tmp/vend_build.prop "vendor.powerhal.config" "powerhint_636.json"
     cat /tmp/vend_build.prop > "$VEND_PROP"
     chmod 0644 "$VEND_PROP"
     chown 0:0 "$VEND_PROP"
@@ -148,9 +166,9 @@ if mount_dyn_rw "vendor" "/mnt/p_vend"; then
 
   if [ -f "$POWERHINT_636" ] && [ -f "$INIT_DEV" ]; then
     if ! grep -q '^on early-init' "$INIT_DEV"; then
-      ui_print "- Adding on init vendor.powerhal.config trigger in init.device.rc"
+      ui_print "- Adding on early-init vendor.powerhal.config trigger"
       cp "$INIT_DEV" /tmp/init.device.rc
-      printf '\non init\n    setprop vendor.powerhal.config "powerhint_636.json"\n' >> /tmp/init.device.rc
+      printf '\non early-init\n    setprop vendor.powerhal.config "powerhint_636.json"\n' >> /tmp/init.device.rc
       cat /tmp/init.device.rc > "$INIT_DEV"
       chmod 0644 "$INIT_DEV"
       chown 0:0 "$INIT_DEV"
@@ -160,10 +178,27 @@ if mount_dyn_rw "vendor" "/mnt/p_vend"; then
   fi
 
   if [ -f "$INIT_PWR" ]; then
-    ui_print "- Fixing /sys/block/sda -> /sys/block/mmcblk0 in init.qcom.power.rc"
+    ui_print "- Tuning eMMC (mmcblk0 -> mq-deadline/64/512) & schedutil (0/20000)"
     cp "$INIT_PWR" /tmp/init.qcom.power.rc
+
+    # Fix UFS sda leftovers -> mmcblk0 eMMC
     sed -i 's|/sys/block/sda/|/sys/block/mmcblk0/|g' /tmp/init.qcom.power.rc
-    sed -i 's|write /sys/block/mmcblk0/queue/scheduler cfq|write /sys/block/mmcblk0/queue/scheduler bfq|' /tmp/init.qcom.power.rc
+
+    # Replace heavy cfq/bfq with low-latency mq-deadline & 64 queue depth
+    sed -i 's|write /sys/block/mmcblk0/queue/scheduler cfq|write /sys/block/mmcblk0/queue/scheduler mq-deadline|' /tmp/init.qcom.power.rc
+    sed -i 's|write /sys/block/mmcblk0/queue/scheduler bfq|write /sys/block/mmcblk0/queue/scheduler mq-deadline|' /tmp/init.qcom.power.rc
+    sed -i 's|write /sys/block/mmcblk0/queue/nr_requests 256|write /sys/block/mmcblk0/queue/nr_requests 64|' /tmp/init.qcom.power.rc
+    sed -i 's|write /sys/block/mmcblk0/queue/nr_requests 128|write /sys/block/mmcblk0/queue/nr_requests 64|' /tmp/init.qcom.power.rc
+
+    # Tune schedutil rate limits for snappy 60Hz frame bursts
+    sed -i 's|schedutil/up_rate_limit_us 500|schedutil/up_rate_limit_us 0|g' /tmp/init.qcom.power.rc
+    sed -i 's|schedutil/down_rate_limit_us 5000|schedutil/down_rate_limit_us 20000|g' /tmp/init.qcom.power.rc
+
+    # Append read_ahead_kb 512 & rq_affinity 2 if missing
+    if ! grep -q '/sys/block/mmcblk0/queue/read_ahead_kb' /tmp/init.qcom.power.rc; then
+      printf '\non property:sys.boot_completed=1\n    write /sys/block/mmcblk0/queue/read_ahead_kb 512\n    write /sys/block/mmcblk0/queue/rq_affinity 2\n' >> /tmp/init.qcom.power.rc
+    fi
+
     cat /tmp/init.qcom.power.rc > "$INIT_PWR"
     chmod 0644 "$INIT_PWR"
     chown 0:0 "$INIT_PWR"
@@ -172,5 +207,5 @@ if mount_dyn_rw "vendor" "/mnt/p_vend"; then
   fi
 fi
 
-ui_print "Done! Reboot system to apply changes."
+ui_print "Done! Reboot system to apply all v2.2.0 fixes."
 exit 0

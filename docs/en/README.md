@@ -10,6 +10,8 @@ Welcome to the comprehensive technical documentation and toolkit for installing 
 
 | Section | Description | Target Audience |
 | :--- | :--- | :--- |
+| **[🛠 Beginner Porting Guide (v7 Quality)](PORTING_TO_V7_BEGINNER_GUIDE.md)** | Easy step-by-step guide to upgrade a `whyred -> tulip` port to VoltageOS v7 speed (`0%` scroll jank, clean `/vendor`, eMMC, thermal config). | Beginners & Porters |
+| **[📁 Ready Patches & v7/v8 Templates](../../patches/tulip-v7-baseline/README.md)** | Copy-paste `powerhint_636.json`, `init.qcom.power.rc`, `thermal-engine-tulip.conf`, `build.prop` flags, and `whyred` cleanup helper. | Porters & Builders |
 | **[Getting Started](GETTING_STARTED.md)** | Step-by-step novice guide from unlocked bootloader to first boot. | Beginners |
 | **[Fastboot Command Reference](FASTBOOT_CHEAT_SHEET.md)** | Full Fastboot CLI reference, ARB 4, EDL, partition map, and USB 3.0 fix. | Everyone |
 | **[Device & ROM Compatibility](DEVICE_COMPATIBILITY.md)** | Supported models, hardware specs, Tulip vs Whyred differences, tested ROMs. | Everyone |

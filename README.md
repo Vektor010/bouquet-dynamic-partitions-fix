@@ -1,6 +1,6 @@
 # tulip-dynamic-partitions-fix
 
-[![Release](https://img.shields.io/badge/Release-v2.1.0-10B981?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Vektor010/tulip-dynamic-partitions-fix/releases/latest)
+[![Release](https://img.shields.io/badge/Release-v2.2.0-10B981?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Vektor010/tulip-dynamic-partitions-fix/releases/latest)
 [![Telegram](https://img.shields.io/badge/Telegram-NexCore_PC-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/nexcorepc)
 [![Device](https://img.shields.io/badge/Device-Redmi%20Note%206%20Pro%20(Tulip)-blue.svg)](#-device-compatibility)
 [![SoC](https://img.shields.io/badge/SoC-Qualcomm%20Snapdragon%20636-orange.svg)](#-device-compatibility)
@@ -10,7 +10,14 @@
 
 [🇷🇺 Русская версия](README_RU.md) | **🇺🇸 English** | [🇷🇺 Подробные гайды](docs/ru/README.md) | [🇬🇧 Full Guides](docs/en/README.md)
 
-Open-source toolkit and technical reference for resolving **Error 1 (`update_dynamic_partitions`)** and **Recovery Bootloop** on the **Xiaomi Redmi Note 6 Pro (Tulip / Snapdragon 636)** across retrofitted Android 15, 16, and 17 custom ROMs.
+Open-source toolkit, porting handbook, and ready-to-use patches for building, fixing, and optimizing retrofitted dynamic Android 15–17 ports (`whyred -> tulip`, **VoltageOS v7 baseline**) on **Xiaomi Redmi Note 6 Pro (`tulip` / Snapdragon 636)**.
+
+> [!TIP]
+> **Looking to port or upgrade a ROM to `VoltageOS v7` smoothness + ready patches?**
+> - 🇬🇧 **[Beginner's Step-by-Step Porting Guide (`v7` Quality)](docs/en/PORTING_TO_V7_BEGINNER_GUIDE.md)**
+> - 🇷🇺 **[Инструкция для новичков: как сделать порт уровня `v7`](docs/ru/PORTING_TO_V7_BEGINNER_GUIDE.md)**
+> - 📁 **[Ready Patches & Config Templates (`patches/tulip-v7-baseline/`)](patches/tulip-v7-baseline/README.md)**
+> - 📦 **[Universal Recovery Fix Patch `v2.2.0` (`tulip-post-rom-fix-patch.zip`)](tulip-post-rom-fix-patch.zip)**
 
 ---
 
@@ -76,6 +83,7 @@ fastboot boot recovery.img
 ## 🧭 Navigation & Documentation Index
 
 ### 🇷🇺 Документация (Русский)
+* **[🛠 Гайд для новичков: порт уровня `v7`](docs/ru/PORTING_TO_V7_BEGINNER_GUIDE.md)** — Пошаговая инструкция с нуля: чистка `whyred`, блюр, PowerHAL, eMMC `mq-deadline`, термал + **[готовые патчи `v7/v8`](patches/tulip-v7-baseline/README.md)**.
 * [Быстрый старт](docs/ru/GETTING_STARTED.md) — Пошаговое руководство для новичков.
 * [Справочник команд Fastboot](docs/ru/FASTBOOT_CHEAT_SHEET.md) — Все команды Fastboot, ARB 4, EDL, решение проблем с USB 3.0.
 * [Совместимость устройств](docs/ru/DEVICE_COMPATIBILITY.md) — Tulip vs Whyred, проверенные ROM.
@@ -89,6 +97,7 @@ fastboot boot recovery.img
 * [Частые вопросы (FAQ)](docs/ru/FAQ.md) — Ответы на популярные вопросы.
 
 ### 🇬🇧 Documentation (English)
+* **[🛠 Beginner Guide: Porting a ROM to `v7` Quality](docs/en/PORTING_TO_V7_BEGINNER_GUIDE.md)** — Step-by-step handbook: purging `whyred`, no-blur, PowerHAL, eMMC `mq-deadline`, thermals + **[ready `v7/v8` patches](patches/tulip-v7-baseline/README.md)**.
 * [Getting Started](docs/en/GETTING_STARTED.md) — Step-by-step guide for beginners.
 * [Fastboot Command Reference](docs/en/FASTBOOT_CHEAT_SHEET.md) — Full Fastboot CLI reference, ARB 4, EDL, USB 3.0 fix.
 * [Device Compatibility](docs/en/DEVICE_COMPATIBILITY.md) — Tulip vs Whyred specs, tested ROMs.
@@ -109,11 +118,14 @@ fastboot boot recovery.img
 ```text
 tulip-dynamic-partitions-fix/
 ├── docs/
-│   ├── ru/                      # Русскоязычная документация (11 руководств)
-│   ├── en/                      # English documentation (11 guides)
+│   ├── ru/                      # Русскоязычная документация (вкл. гайд для новичков уровня v7)
+│   ├── en/                      # English documentation (incl. Beginner v7 Porting Guide)
 │   ├── diagrams/                # Схемы архитектуры и Mermaid-диаграммы
 │   └── reference/               # Аппаратные замеры и отчёты (вкл. voltageos-v4/)
-├── patch_src/                   # Исходник recovery-патча (update-binary) для Tulip
+├── patches/
+│   └── tulip-v7-baseline/       # Готовые шаблоны и конфиги (powerhint_636, schedutil+eMMC, thermal, props)
+├── patch_src/                   # Исходник recovery-патча v2.2.0 (update-binary) для Tulip
+├── tulip-post-rom-fix-patch.zip # Готовый recovery ZIP-патч v2.2.0 для OrangeFox/TWRP
 ├── drivers/
 │   ├── install_drivers.cmd      # Установщик драйверов Windows в 1 клик
 │   ├── xiaomi_usb_driver/       # Официальные драйверы Xiaomi Technology Inc.

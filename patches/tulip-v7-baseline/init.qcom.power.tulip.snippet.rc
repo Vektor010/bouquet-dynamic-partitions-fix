@@ -1,0 +1,28 @@
+# ==============================================================================
+# Tulip (SDM636) Schedutil + eMMC Tuning Snippet for init.qcom.power.rc
+# ==============================================================================
+# 1) Ensures CPU bursts (SystemUI shade, Launcher animations, touch scroll) ramp
+#    up immediately (up_rate_limit_us 0) and hold long enough for one 60Hz frame
+#    (down_rate_limit_us 20000) -> proven 0.00% Settings scroll jank & 14.29% SystemUI.
+# 2) Switches eMMC (/sys/block/mmcblk0) away from slow legacy bfq/cfq + 256 queue
+#    to low-latency mq-deadline (best 4K fsync ~64-68ms) + read_ahead_kb 512.
+#    Note: Use "kyber" instead of "mq-deadline" ONLY if maximizing raw seq read (~174MB/s).
+
+on late-init
+    # Configure Little cluster (cpu0-3) schedutil
+    write /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor "schedutil"
+    write /sys/devices/system/cpu/cpu0/cpufreq/schedutil/up_rate_limit_us 0
+    write /sys/devices/system/cpu/cpu0/cpufreq/schedutil/down_rate_limit_us 20000
+
+    # Configure Big cluster (cpu4-7) schedutil
+    write /sys/devices/system/cpu/cpu4/cpufreq/scaling_governor "schedutil"
+    write /sys/devices/system/cpu/cpu4/cpufreq/schedutil/up_rate_limit_us 0
+    write /sys/devices/system/cpu/cpu4/cpufreq/schedutil/down_rate_limit_us 20000
+
+on property:sys.boot_completed=1
+    # eMMC 5.1 I/O tuning (tulip has mmcblk0, NOT UFS /sys/block/sda)
+    write /sys/block/mmcblk0/queue/iostats 0
+    write /sys/block/mmcblk0/queue/scheduler mq-deadline
+    write /sys/block/mmcblk0/queue/nr_requests 64
+    write /sys/block/mmcblk0/queue/read_ahead_kb 512
+    write /sys/block/mmcblk0/queue/rq_affinity 2

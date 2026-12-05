@@ -4,6 +4,18 @@ All notable technical updates to this toolkit are documented in this file.
 
 ---
 
+## [2.2.0] - 2026-12-05
+
+### Added
+* **Beginner-Friendly Porting Guides (`v7` Quality):** Added [`docs/ru/PORTING_TO_V7_BEGINNER_GUIDE.md`](docs/ru/PORTING_TO_V7_BEGINNER_GUIDE.md) and [`docs/en/PORTING_TO_V7_BEGINNER_GUIDE.md`](docs/en/PORTING_TO_V7_BEGINNER_GUIDE.md) explaining step-by-step how to turn any raw `whyred -> tulip` port into a clean, fast `VoltageOS v7`-level build.
+* **Ready Configs & Tree Templates (`patches/tulip-v7-baseline/`):** Included verified [`powerhint_636.json`](patches/tulip-v7-baseline/powerhint_636.json) (GPU OC `630 MHz` + `160 MHz` floor, no failing `core_ctl` node), [`init.qcom.power.tulip.snippet.rc`](patches/tulip-v7-baseline/init.qcom.power.tulip.snippet.rc) (`schedutil` `0/20000` + `mmcblk0` `mq-deadline` / `nr_requests 64` / `read_ahead_kb 512`), [`tulip_tree_properties.prop`](patches/tulip-v7-baseline/tulip_tree_properties.prop), [`thermal-engine-tulip.conf`](patches/tulip-v7-baseline/thermal-engine-tulip.conf), and [`clean_whyred_bloat.sh`](patches/tulip-v7-baseline/clean_whyred_bloat.sh).
+* **Universal Post-ROM Recovery Patch `v2.2.0` (`tulip-post-rom-fix-patch.zip`):** Upgraded `patch_src/META-INF/com/google/android/update-binary` to also tune `schedutil` (`0/20000`), switch `mmcblk0` from `bfq/cfq` -> `mq-deadline` + `nr_requests 64` + `read_ahead_kb 512`, set `ro.soc.model=SDM636` & `dalvik.vm.usap_pool_enabled=true`, trigger `vendor.powerhal.config` at `on early-init`, and prune the 4 clean-boot `idmap2d`-crashing `whyred` product RROs.
+
+### Fixed
+* Fixed `$PSScriptRoot` default parameter evaluation bug in [`scripts/build_tulip_post_rom_patch.ps1`](scripts/build_tulip_post_rom_patch.ps1) and updated main `README.md` / `README_RU.md` navigation links.
+
+---
+
 ## [2.1.0] - 2026-12-05
 
 ### Added
