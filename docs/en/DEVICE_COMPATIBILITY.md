@@ -1,83 +1,143 @@
+[🏠 Home](../../README.md) › **[Guides Index](README.md)** › **Device & ROM Compatibility**
+
+[![English](https://img.shields.io/badge/Language-English-00F0FF.svg?style=flat-square)](DEVICE_COMPATIBILITY.md)
+[![Русский](https://img.shields.io/badge/Язык-Русский-8B5CF6.svg?style=flat-square)](../ru/DEVICE_COMPATIBILITY.md)
+
 # 📱 Device & ROM Compatibility (`tulip` vs `whyred`, Android 15–17)
 
-[🇷🇺 Русская версия](../ru/DEVICE_COMPATIBILITY.md) | [📚 Index](README.md) | [🏠 Home](../../README.md)
+| Parameter | Compatibility Passport |
+| :--- | :--- |
+| **Supported Device** | Xiaomi Redmi Note 6 Pro (`tulip`, `twolip`) |
+| **SoC / GPU** | Qualcomm Snapdragon `636` (`SDM636`), Adreno `509`, `3/4/6 GB` RAM |
+| **Partition Scheme** | `A-only` (non-A/B), `ARB 4`, `cust` = `871,366,656` bytes (`830.8 MiB`) |
+| **Hardware-Verified ROMs** | **VoltageOS 6.0** (`v4`, `v7`, `v11`), **Project Infinity-X** (`v4.2`, `v4.3` Dec 7 Vanilla) |
+| **Kernels Verified** | **`SanKernel 1.2.1`** (`4.19`), **`SouthWest-NG-0.23.0`** (`IKCONFIG` verified) |
 
 ---
 
-## 1. What is this?
+<a id="toc"></a>
+## 📑 Table of Contents
 
-Technical compatibility reference for the **Xiaomi Redmi Note 6 Pro (`tulip` / `twolip`)**, explaining **Tulip vs Whyred** hardware/partition differences and which Android 15, 16, and 17 Custom ROMs have been verified.
+- [What We Are Doing](#what)
+- [Why You Need This (Plain English)](#why)
+- [What You Will Need](#need)
+- [Step-by-Step Setup](#steps)
+- [Commands Explained](#commands)
+- [Expected Result](#result)
+- [How to Verify](#verify)
+- [Safe Rollback](#rollback)
+- [Common Mistakes](#errors)
 
 ---
 
-## 2. Why do you need it?
+<a id="what"></a>
+## 🎯 What We Are Doing
 
-Because `tulip` and **Redmi Note 5 Pro (`whyred`)** share the Snapdragon 636 platform, many developers build unified **`bouquet`** ROMs. Knowing exact partition differences (`cust` `830.8 MiB` vs `832 MiB`) and verified ROM/kernel statuses prevents `Error 1`, F2FS bootloops, and soft-bricks from flashing incompatible devices (`lavender`, `violet`).
+We separate **hardware-verified `tulip` ROMs & kernels** (tested on a physical device with full telemetry in this repo) from **pattern-compatible** unified `SDM636` / `bouquet` ROMs, and list exact `tulip` vs `whyred` hardware limits so you never flash an incompatible phone's image.
 
 ---
 
-## 3. Requirements & Hardware Comparison (`Tulip vs Whyred`)
+<a id="why"></a>
+## 💡 Why You Need This (Plain English)
+
+Because **Redmi Note 6 Pro (`tulip`)** and **Redmi Note 5 Pro (`whyred`)** share Snapdragon `636`, many developers ship one shared **`bouquet`** ROM ZIP:
 
 | Specification | Redmi Note 6 Pro (`tulip`) | Redmi Note 5 Pro (`whyred`) |
 | :--- | :--- | :--- |
 | **Codename(s)** | `tulip`, `twolip` | `whyred` |
-| **SoC / CPU** | Qualcomm Snapdragon 636 (`SDM636`, 8x Kryo 260) | Qualcomm Snapdragon 636 (`SDM636`, 8x Kryo 260) |
-| **GPU** | Qualcomm Adreno 509 | Qualcomm Adreno 509 |
-| **RAM / eMMC** | `3 / 4 / 6 GB` RAM • `32 / 64 GB` eMMC 5.1 | `3 / 4 / 6 GB` RAM • `32 / 64 GB` eMMC 5.1 |
-| **Slots / Anti-Rollback** | `A-only` (non-A/B) • `ARB 4` | `A-only` (non-A/B) • `ARB 4` |
-| **Physical `cust` Partition Size** | **`871,366,656` bytes** (`0x33F00000`, `830.8 MiB`) | **`872,415,232` bytes** (`0x34000000`, `832.0 MiB`) |
-| **Size Delta** | **`1,048,576` bytes (`1 MiB`) smaller** | Baseline assumed by many `bouquet` ROMs |
-| **Unified Target Name** | `bouquet` | `bouquet` |
+| **SoC / GPU** | Snapdragon `636` / Adreno `509` | Snapdragon `636` / Adreno `509` |
+| **Slots / Anti-Rollback** | `A-only` • `ARB 4` | `A-only` • `ARB 4` |
+| **Physical `cust` Size** | **`871,366,656` B** (`0x33F00000`, `830.8 MiB`) | **`872,415,232` B** (`0x34000000`, `832.0 MiB`) |
+| **Delta** | **`1,048,576` B (`1 MiB`) smaller** | Baseline assumed by many `bouquet` zips |
 
----
+If the build leaves `whyred`'s `872,415,232` bytes in `unsparse_super_empty.img` / `super_dummy.img`, flashing on `tulip` fails with `Error 1`. Even when a build already fits `6,236,930,048`-byte dynamic limits (`Infinity-X v4.3`), `F2FS` on `/data` & `/cache` stays mandatory for `fscrypt v2` ROMs.
 
-## 4. Before you start (The Unified `bouquet` Trap)
-
-1. Maintainers compile one `bouquet` ZIP to cover both `whyred` and `tulip`.
-2. If the build sets `cust` to `whyred`'s `872,415,232` bytes inside `unsparse_super_empty.img` / `super_dummy.img`, flashing on `tulip` fails `ioctl(BLKGETSIZE64)` with **`Error 1: Block device cust size is too small`**.
-3. If the build targets `tulip_cust` properly (or uses `6,236,930,048`-byte dynamic limits fitting `system` + `vendor` + `cust`), it flashes without Error 1—but **F2FS** on `/data` and `/cache` is still mandatory for Linux `4.19` `fscrypt v2` ROMs.
-
----
-
-## 5. Step-by-Step Compatibility Check
-
-### A. Verified ROM Matrix (Strictly Separated by Evidence)
+### ROM Compatibility Matrix
 
 | Custom ROM | Android | Kernel Tested | Verification Status on `tulip` | Patch Needed? | F2FS Needed? |
 | :--- | :---: | :--- | :--- | :---: | :---: |
-| **VoltageOS 6.0 (`v4`, `v7`, `v11`)** | `17` | `4.19` (`SanKernel 1.2.1` & `SouthWest-NG`) | ✅ **Hardware-Verified** (full logs, UI, thermal, IR audit on `4/64 GB` unit) | Check `Error 1` if unified | **Mandatory** |
-| **Project Infinity-X v4.2** | `17` | `4.19` (`SouthWest-NG`) | ✅ **Hardware-Verified** (full partition, F2FS, UI & ZRAM benchmark in repo) | Yes (if `872415232` `cust`) | **Mandatory** |
-| **Project Infinity-X v4.3 (Dec 7 Vanilla)** | `17` | `4.19.325` (`SouthWest-NG 0.23.0`) | ✅ **Hardware-Verified** (full UI `1.0x`/`0.5x`, 7-app RAM, `60s` thermal, camera/video audit) | No (`6,236,930,048` B metadata fits) | **Mandatory** |
-| **Other `bouquet`/`whyred` Retrofit ROMs** (`EvolutionX`, `LineageOS`, `crDroid`) | `15–17` | `4.19` | ⚠️ **Pattern-Compatible Only** *(not hardware-benchmarked in this repo)* | If `Error 1` occurs | **Mandatory** (`fscrypt v2`) |
-| **Legacy Non-Dynamic ROMs** (`MIUI` / older AOSP) | `9–13` | `4.4` | ⚠️ **Legacy Non-Dynamic** | No | `ext4` supported |
+| **VoltageOS `6.0` (`v4`, `v7`, `v11`)** | `17` | `4.19` (`SanKernel 1.2.1` & `SouthWest-NG`) | ✅ **Hardware-Verified** (`4/64 GB` runtime, UI, thermal, IR audit) | Check if unified `bouquet` | **Yes** |
+| **Project Infinity-X `v4.2`** | `17` | `4.19` (`SouthWest-NG`) | ✅ **Hardware-Verified** (full partition, `F2FS`, UI & ZRAM report) | Yes (if `872415232` `cust`) | **Yes** |
+| **Project Infinity-X `v4.3` (Dec 7 Vanilla)** | `17` | `4.19.325` (`SouthWest-NG 0.23.0`) | ✅ **Hardware-Verified** (`1.0x`/`0.5x` UI, 7-app RAM, `60s` thermal, camera) | No (`6,236,930,048` B fits) | **Yes** |
+| **Other `bouquet`/`whyred` Retrofit ROMs** (`EvolutionX`, `LineageOS`, `crDroid`) | `15–17` | `4.19` | ⚠️ **Pattern-Compatible Only** *(not hardware-tested in this repo)* | If `Error 1` occurs | **Yes** (`fscrypt v2`) |
+| **Legacy Non-Dynamic ROMs** (`MIUI` / AOSP `9–13`) | `9–13` | `4.4` | ⚠️ **Legacy Non-Dynamic** | No | `ext4` supported |
 
-### B. Incompatible Hardware (Never Flash These)
-* ❌ **Redmi Note 7 (`lavender`)** — Snapdragon 660, different cameras/display/partitions.
-* ❌ **Redmi Note 7 Pro (`violet`)** — Snapdragon 675 (`SM6150`), Adreno 612, non-retrofit partitions.
-* ❌ **Redmi Note 5A (`ugglite` / `ugg`)** or any **MediaTek** Redmi device.
-
----
-
-## 6. Expected Result
-
-Matching your exact `tulip` device against this matrix guarantees you pick a compatible `4.19` dynamic ROM, patch only when needed, and configure `F2FS` cleanly.
+> [!CAUTION]
+> **NEVER FLASH OTHER MODELS ON `tulip`:**
+> Do **not** flash ROMs or recoveries built for **Redmi Note 7 (`lavender`)**, **Redmi Note 7 Pro (`violet`)**, **Redmi Note 5A (`ugglite`/`ugg`)**, or MediaTek Xiaomi models.
 
 ---
 
-## 7. Common Mistakes
+<a id="need"></a>
+## 📋 What You Will Need
 
-* ❌ Trying to flash a **Redmi Note 7 Pro (`violet`)** or **`lavender`** ZIP onto `tulip`.
-* ❌ Assuming every `bouquet` ROM behaves identically without checking whether `unsparse_super_empty.img` uses `whyred` (`872,415,232`) or `tulip` (`871,366,656`) metadata.
-
----
-
-## 8. Troubleshooting
-
-* **Still seeing `Error 1`?** Check [Automated Patcher](AUTOMATIC_PATCH_GUIDE.md).
-* **Want to port a `whyred` ROM cleanly?** See [Beginner Porting Guide](PORTING_TO_V7_BEGINNER_GUIDE.md) and [Android 17 Fix Pack](../../patches/tulip-a17-v11-fixes/README.md).
+* Confirmed Redmi Note 6 Pro codename (`tulip` or `twolip`).
+* Target ROM ZIP from a trusted `tulip` or `bouquet` (`SDM636`) maintainer.
+* Windows PC with `adb` / `fastboot` or this repository's `.ps1` / `.py` patcher.
 
 ---
 
-## 9. Recovery / Rollback
+<a id="steps"></a>
+## 🛠 Step-by-Step Setup
 
-If an incompatible ROM fails to boot or soft-bricks system partitions, reboot to OrangeFox (`Volume Up + Power`) or Fastboot (`Volume Down + Power`) and restore your backup or flash stock MIUI via `clean all` ([Backup & Recovery](BACKUP_AND_RESTORE.md)).
+1. Verify your hardware codename via Fastboot or ADB before downloading/flashing any ROM.
+2. Check if the ROM ZIP needs patching with `-WhatIf` (no files written).
+3. If `whyred` (`872415232`) metadata is found, run `patch_tulip_dynamic_rom.ps1` ([Automated Patcher Guide](AUTOMATIC_PATCH_GUIDE.md)).
+4. Flash with **OrangeFox `R11.1`** + switch `Data` & `Cache` -> **F2FS** + `Format Data` (`yes`).
+
+---
+
+<a id="commands"></a>
+## 💻 Commands Explained
+
+*Confirm your phone's hardware codename in Fastboot mode (`tulip` / `twolip`):*
+
+```powershell
+fastboot getvar product
+```
+
+*Confirm hardware codename inside running Android or Recovery:*
+
+```powershell
+adb shell getprop ro.product.device
+```
+
+*Check safely whether a downloaded ROM ZIP requires the `cust` patch (no file modified):*
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\patch_tulip_dynamic_rom.ps1 -RomZip "C:\ROMs\YourROM.zip" -WhatIf
+```
+
+---
+
+<a id="result"></a>
+## 📸 Expected Result
+
+* `getvar product` prints `tulip` or `twolip`.
+* Compatibility check tells you upfront whether `-tulip-fixed.zip` patching is required before you wipe `/data`.
+
+---
+
+<a id="verify"></a>
+## ✅ How to Verify
+
+See full benchmark telemetry comparing verified Android `17` builds and kernels in **[VoltageOS v11 vs Infinity X v4.3 Developer Report](../reference/a17-voltage-v11-vs-infinity-43/DEVELOPER_REPORT.md)** and **[Kernel Comparison](../../kernels/README.md)**.
+
+---
+
+<a id="rollback"></a>
+## ↩️ Safe Rollback
+
+If an untested third-party ROM fails to boot, hold **Volume Up + Power** into OrangeFox `R11.1`, restore your backup, or flash **VoltageOS `6.0`** / **Project Infinity-X `v4.3`**, or roll back cleanly via MiFlash **`clean all`** ([Backup & Restore](BACKUP_AND_RESTORE.md)).
+
+---
+
+<a id="errors"></a>
+## ❓ Common Mistakes
+
+* **Assuming every `bouquet` ZIP is identical:** Maintainers switch between `whyred` (`872,415,232` B) and `tulip_cust` (`871,366,656` B) across releases — always check with `-WhatIf`.
+* **Confusing `tulip` (`SDM636`) with `lavender` (`SDM660`) or `violet` (`SDM675`):** Incompatible hardware, cameras, and GPT layouts.
+
+---
+
+⬅️ **Previous:** [Partitions Explained](PARTITIONS_EXPLAINED.md) | [🏠 Home](../../README.md) | ➡️ **Next:** [Errors & Solutions](ERRORS_AND_SOLUTIONS.md)

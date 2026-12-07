@@ -1,136 +1,129 @@
-# GPT Partitions, `cust` Size & Retrofit Dynamic Partitions Explained
+[🏠 Home](../../README.md) › **[Guides Index](README.md)** › **Partitions Explained**
 
-[Русская версия](../ru/PARTITIONS_EXPLAINED.md) | [Docs Index](README.md) | [Main README](../../README.md)
+[![English](https://img.shields.io/badge/Language-English-00F0FF.svg?style=flat-square)](PARTITIONS_EXPLAINED.md)
+[![Русский](https://img.shields.io/badge/Язык-Русский-8B5CF6.svg?style=flat-square)](../ru/PARTITIONS_EXPLAINED.md)
 
-**Target device:** Xiaomi Redmi Note 6 Pro (`tulip`) vs Redmi Note 5 Pro (`whyred`)
+# 🧩 GPT Partitions, `cust` Size & Retrofit Dynamic Partitions Explained
 
----
-
-## Table of Contents
-
-1. [What is this?](#1-what-is-this)
-2. [Why do you need it?](#2-why-do-you-need-it)
-3. [Requirements](#3-requirements)
-4. [Before you start](#4-before-you-start)
-5. [Step-by-step instructions](#5-step-by-step-instructions)
-6. [Expected result](#6-expected-result)
-7. [Common mistakes](#7-common-mistakes)
-8. [Troubleshooting](#8-troubleshooting)
-9. [Recovery / rollback](#9-recovery--rollback)
-
----
-
-## 1. What is this?
-
-This guide explains **how storage works inside your Redmi Note 6 Pro (`tulip`)** without assuming any prior knowledge of Android partitions, GPT, Retrofit Dynamic Partitions, or F2FS.
-
-| Concept | Beginner Explanation |
+| Parameter | Compatibility Passport |
 | :--- | :--- |
-| **GPT (GUID Partition Table)** | Your phone's `eMMC 5.1` flash chip (`mmcblk0`) is permanently divided into physical rooms called **partitions** (just like `C:` and `D:` on a PC, except stored in the hardware GPT table): `boot`, `recovery`, `system`, `vendor`, `cust`, `userdata`. |
-| **`cust` partition (`/dev/block/mmcblk0p63`)** | In factory MIUI from 2018, `cust` held regional carrier settings. In modern Android 15–17 Custom ROMs, it is repurposed as storage space for the system. |
-| **Dynamic Partitions (`super`)** | Starting in Android 10, Google merged `system`, `vendor`, `product`, and `system_ext` into one expandable container (`super`) so each sub-partition can resize flexibly. |
-| **Retrofit Dynamic Partitions** | Because 2018 phones like `tulip` and `whyred` have **no hardware `super` partition**, Custom ROMs virtually combine physical `system` + unused `cust` into one logical pool named **`qti_dynamic_partitions`** using Google's `dm-linear` kernel driver. |
-| **`unsparse_super_empty.img` / `super_dummy.img`** | Small binary configuration headers (`liblp` / `0PLA` format) inside the ROM `.zip`. They tell Android Recovery the exact byte sizes of physical `system` and `cust` blocks. |
-| **F2FS (`fscrypt v2`)** | Flash-Friendly File System for `/data` and `/cache`. Modern Android 15–17 trees use it together with File-Based Encryption (`fscrypt v2`). |
-
-```text
-Physical eMMC Partitions (mmcblk0 on tulip):
-[ ... | system (physical) | vendor | cust (p63: 871,366,656 B) | userdata ... ]
-              │                                    │
-              └─────────────────┬──────────────────┘
-                                ▼
-Virtual Pool: "qti_dynamic_partitions" (Retrofit Super ~6.2 GB max on Infinity X 4.3)
-┌────────────────┬───────────────┬───────────────┬────────────────┐
-│ /system (dyn.) │ /vendor (dyn) │ /product (dyn)│ /system_ext    │
-└────────────────┴───────────────┴───────────────┴────────────────┘
-```
+| **Target Architecture** | `tulip` vs `whyred` (`Snapdragon 636`, `eMMC 5.1`, `mmcblk0`) |
+| **`tulip` `cust` (`/dev/block/mmcblk0p63`)** | **`871,366,656` bytes** (`0x33F00000`, `830.8 MiB`) |
+| **`whyred` `cust` Size** | **`872,415,232` bytes** (`0x34000000`, `832.0 MiB`, `1 MiB` larger) |
+| **Virtual Super Group** | `qti_dynamic_partitions` (`system` + `cust` mapped via `dm-linear`) |
+| **Developer Telemetry** | [VoltageOS v11 vs Infinity X v4.3 Audit](../reference/a17-voltage-v11-vs-infinity-43/DEVELOPER_REPORT.md) |
 
 ---
 
-## 2. Why do you need it?
+<a id="toc"></a>
+## 📑 Table of Contents
 
-Because Redmi Note 6 Pro (`tulip`) and Redmi Note 5 Pro (`whyred`) share the same Snapdragon 636 processor (`SDM636`), developers often share a unified device tree or port ROMs directly from `whyred`. However, their factory GPT partition tables differ by **1 MiB** on `cust`:
-
-| Property | Redmi Note 5 Pro (`whyred`) | Redmi Note 6 Pro (`tulip`) |
-| :--- | :--- | :--- |
-| **`cust` GPT Size (Decimal)** | `872,415,232` bytes | `871,366,656` bytes |
-| **`cust` Size (MiB)** | `832.0 MiB` | `830.8 MiB` |
-| **Hex (`uint64_t`)** | `0x34000000` | `0x33F00000` |
-| **Difference** | Baseline | **`-1,048,576` bytes (`-1 MiB`) smaller** |
-
-When recovery runs `update_dynamic_partitions`, it queries the Linux kernel via `ioctl(BLKGETSIZE64)` for `/dev/block/mmcblk0p63` (`cust`).
-- Kernel replies: **`871,366,656` bytes** (`tulip` hardware limit).
-- Unpatched `whyred` metadata asks for: **`872,415,232` bytes**.
-- Recovery immediately aborts: **`Block device cust size (871366656) is too small` -> `ERROR: 1`**.
+- [What We Are Doing](#what)
+- [Why You Need This (Plain English)](#why)
+- [What You Will Need](#need)
+- [Step-by-Step Setup](#steps)
+- [Commands Explained](#commands)
+- [Expected Result](#result)
+- [How to Verify](#verify)
+- [Safe Rollback](#rollback)
+- [Common Mistakes](#errors)
 
 ---
 
-## 3. Requirements
+<a id="what"></a>
+## 🎯 What We Are Doing
 
-To inspect partitions safely yourself (optional, read-only), you only need:
-- Your phone booted into **OrangeFox / Android** with USB Debugging enabled, OR a root/recovery ADB shell.
-- `adb` installed on your PC (`winget install Google.PlatformTools`).
+We break down how internal flash storage is structured on **Xiaomi Redmi Note 6 Pro (`tulip`)**, why **Retrofit Dynamic Partitions** fail with `Error 1` when fed **Redmi Note 5 Pro (`whyred`)** metadata, and how to inspect your phone's real partition sizes safely in read-only mode.
+
+![Retrofit Dynamic Partitions and Tulip Cust Architecture](../../assets/branding/cyber_60fps_partitions_en.svg)
 
 ---
 
-## 4. Before you start
+<a id="why"></a>
+## 💡 Why You Need This (Plain English)
+
+Even if you have never touched Linux partitions before, here is the core dictionary:
+
+* **GPT (GUID Partition Table):** Fixed hardware boundaries dividing your `eMMC 5.1` flash chip into permanent physical blocks (`boot`, `recovery`, `system`, `vendor`, `cust`, `userdata`).
+* **Retrofit Dynamic Partitions (`qti_dynamic_partitions`):** Android `10+` stores OS slices inside one virtual `super` container. Because `2018` phones like `tulip` and `whyred` lack a physical `super` block, the kernel's `dm-linear` driver links `system` + unused `cust` virtually into one pool (`~6.2 GB`).
+* **`unsparse_super_empty.img` / `super_dummy.img`:** Tiny binary blueprints (`liblp` / `0PLA`) inside ROM `.zip` files telling recovery exact byte limits for `system` and `cust`.
+* **`F2FS` (`fscrypt v2`):** Flash-Friendly File System required on `/data` and `/cache` by modern Android `15–17` `tulip` ROMs.
+
+Because `whyred`'s `cust` block is **`1,048,576` bytes (`1 MiB`) larger** than `tulip`'s (`872,415,232` B vs `871,366,656` B), recovery aborts with `Block device cust size (871366656) is too small` before touching system files.
+
+---
+
+<a id="need"></a>
+## 📋 What You Will Need
+
+* Phone booted into **OrangeFox** (or Android with USB Debugging enabled) if you wish to inspect partition blocks read-only.
+* `adb` installed on your computer (`winget install Google.PlatformTools`).
 
 > [!CAUTION]
-> **NEVER WIPE OR FORMAT `cust` (`/dev/block/mmcblk0p63`)!**
-> In Retrofit Dynamic Partitions, `cust` is actively bound to `qti_dynamic_partitions`. Also **NEVER wipe `Persist` or `Modem`**, and never modify raw GPT partition tables manually.
-
-> [!NOTE]
-> **Why wiping/formatting `cust` NEVER fixes `Error 1`:**
-> Formatting creates an empty filesystem *inside* a partition — it **cannot resize** GPT boundaries on your `eMMC` chip. The only safe fix is adjusting the ROM's `unsparse_super_empty.img` / `super_dummy.img` metadata to match `tulip`'s `871,366,656` bytes.
+> **NEVER WIPE OR RESIZE `cust` (`/dev/block/mmcblk0p63`)!**
+> Wiping/formatting `cust` only deletes files inside a partition — it **never** enlarges GPT bounds on `eMMC`, and touching `cust` directly can corrupt active `qti_dynamic_partitions`. Never use `parted` or `gdisk` on `tulip`.
 
 ---
 
-## 5. Step-by-step instructions
+<a id="steps"></a>
+## 🛠 Step-by-Step Setup
 
-### Step 1: Read Your Phone's Real Partition Sizes (Read-Only Check)
-If you want to verify `tulip`'s `cust` size and retrofit group on your own device via ADB in Recovery or rooted Android:
+1. To inspect your device's exact `cust` block size safely (read-only), connect via USB in Recovery or rooted ADB and run the `blockdev` command below.
+2. When flashing any unified `whyred`/`bouquet` ROM, patch only the archive metadata (`unsparse_super_empty.img` / `super_dummy.img`) on your PC with [Automated Patcher Guide](AUTOMATIC_PATCH_GUIDE.md) instead of risking GPT edits on hardware.
+
+---
+
+<a id="commands"></a>
+## 💻 Commands Explained
+
+*Read real physical byte size of `cust` (`mmcblk0p63`) directly from kernel (read-only):*
 
 ```powershell
-# Reads block size of cust (mmcblk0p63) in bytes (read-only)
 adb shell blockdev --getsize64 /dev/block/by-name/cust
-# Expected on tulip: 871366656
+```
 
-# Lists logical partitions inside retrofit super (when dynamic partitions are active)
+*Display current Retrofit Dynamic Partitions (`qti_dynamic_partitions`) layout via `lpdump` (when active in ROM/Recovery):*
+
+```powershell
 adb shell lpdump
 ```
 
-*What this does:* `blockdev --getsize64` asks the Linux kernel how many bytes `/dev/block/by-name/cust` physically contains without touching any data. `lpdump` displays the active `qti_dynamic_partitions` layout (e.g., max size `6,236,930,048` bytes on Project Infinity-X v4.3).
+---
 
-### Step 2: Match the ROM Metadata to Your Hardware
-Instead of risking your phone's GPT partition table, patch the ROM `.zip` on your PC with **[Automated Patcher Guide](AUTOMATIC_PATCH_GUIDE.md)** so the installer accepts `871,366,656` bytes cleanly.
+<a id="result"></a>
+## 📸 Expected Result
+
+* `blockdev --getsize64 /dev/block/by-name/cust` prints **`871366656`** on every `tulip` device.
+* `lpdump` shows `qti_dynamic_partitions` (e.g., `6,236,930,048` bytes total dynamic group limit recorded on Project Infinity-X `v4.3`) spanning `system` + `cust`.
 
 ---
 
-## 6. Expected result
+<a id="verify"></a>
+## ✅ How to Verify
 
-- `blockdev --getsize64 /dev/block/by-name/cust` returns **`871366656`** on `tulip`.
-- Flashing a ROM whose `unsparse_super_empty.img` matches `871,366,656` bytes mounts `qti_dynamic_partitions` (`system`, `vendor`, `product`, `system_ext`) cleanly with zero size errors.
+Match any ROM archive's `cust` size against `871366656` non-destructively using `-WhatIf`:
 
----
-
-## 7. Common mistakes
-
-| Myth / Mistake | Technical Reality | Safe Action |
-| :--- | :--- | :--- |
-| *"Wipe Cust in OrangeFox to free space for Error 1"* | Wiping `Cust` does not change its `871,366,656`-byte GPT boundary; it only risks breaking retrofit metadata | Leave `Cust` untouched; patch the ROM `.zip` instead |
-| *"Use TWRP resize partition tool to add 1 MB to Cust"* | Adding 1 MB to GPT shifts adjacent offsets and can corrupt your eMMC partition table or brick the phone | Never edit GPT manually; update `unsparse_super_empty.img` in the `.zip` |
-| *"Skip F2FS conversion because Android 9 used ext4"* | Modern Android 15–17 `tulip` ROMs specify `f2fs` + `fscrypt v2` in `fstab` | Always set `Data` + `Cache` -> **F2FS** and run `Format Data` (`yes`) |
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\patch_tulip_dynamic_rom.ps1 -RomZip "C:\ROMs\YourROM.zip" -WhatIf
+```
 
 ---
 
-## 8. Troubleshooting
+<a id="rollback"></a>
+## ↩️ Safe Rollback
 
-- **`blockdev` returns `871366656` yet ROM still throws `Error 1`:** Either the ROM was **not patched**, `super_dummy.img` still contains `0x34000000` in backup slots, or your recovery build is too old for Retrofit Dynamic Partitions. Re-run `scripts\patch_tulip_dynamic_rom.ps1` and check **[Errors & Solutions](ERRORS_AND_SOLUTIONS.md)**.
-- **Want raw `Tulip` partition & `lpdump` reference logs?** See **[VoltageOS v11 vs Infinity X v4.3 Developer Report](../reference/a17-voltage-v11-vs-infinity-43/DEVELOPER_REPORT.md)**.
+* **Reset messy dynamic state:** Flashing any verified `*-tulip-fixed.zip` + `Format Data` (`yes`) in OrangeFox `R11.1` rebuilds `qti_dynamic_partitions` cleanly.
+* **Return to original non-retrofit stock GPT layout:** Flash factory `.tgz` with MiFlash using **`clean all`** ([Backup & Restore](BACKUP_AND_RESTORE.md)).
 
 ---
 
-## 9. Recovery / rollback
+<a id="errors"></a>
+## ❓ Common Mistakes
 
-- If retrofit partitions ever get into a bad state, flashing any known-good `*-tulip-fixed.zip` with OrangeFox R11.1 + `Format Data` (`yes`) rebuilds `qti_dynamic_partitions` cleanly.
-- To restore pure stock non-retrofit partitions (original MIUI layout), run **MiFlash Tool** with **`clean all`** (`flash_all.bat` ONLY) per **[Backup & Restore Guide](BACKUP_AND_RESTORE.md)**.
+* **Thinking *"Wipe Cust fixes Error 1"*:** Formatting changes filesystem headers inside `cust`, NOT its `871,366,656`-byte GPT size.
+* **Thinking *"Ext4 on Data works fine like Android 9"*:** Modern Android `15–17` `fstab` targets `F2FS` + `fscrypt v2`; leaving `ext4` causes a recovery loop.
+* **Using TWRP's partition resize UI or `parted`:** Shifting `eMMC` block offsets risks hard-bricking bootloader/modem tables. Patch the ZIP instead.
+
+---
+
+⬅️ **Previous:** [Backup & Restore](BACKUP_AND_RESTORE.md) | [🏠 Home](../../README.md) | ➡️ **Next:** [Device Compatibility](DEVICE_COMPATIBILITY.md)

@@ -1,128 +1,136 @@
-# Backup, Safety & Rollback Guide — Redmi Note 6 Pro (`tulip`)
+[🏠 Home](../../README.md) › **[Guides Index](README.md)** › **Backup & Restore**
 
-[Русская версия](../ru/BACKUP_AND_RESTORE.md) | [Docs Index](README.md) | [Recovery Installation](RECOVERY_INSTALLATION.md)
+[![English](https://img.shields.io/badge/Language-English-00F0FF.svg?style=flat-square)](BACKUP_AND_RESTORE.md)
+[![Русский](https://img.shields.io/badge/Язык-Русский-8B5CF6.svg?style=flat-square)](../ru/BACKUP_AND_RESTORE.md)
 
-**Target device:** Xiaomi Redmi Note 6 Pro (`tulip` / `twolip`, `A-only`, `ARB 4`)
+# 💾 Backup, Partition Safety & MIUI Rollback (`tulip`)
 
----
-
-## Table of Contents
-
-1. [What is this?](#1-what-is-this)
-2. [Why do you need it?](#2-why-do-you-need-it)
-3. [Requirements](#3-requirements)
-4. [Before you start](#4-before-you-start)
-5. [Step-by-step instructions](#5-step-by-step-instructions)
-6. [Expected result](#6-expected-result)
-7. [Common mistakes](#7-common-mistakes)
-8. [Troubleshooting](#8-troubleshooting)
-9. [Recovery / rollback](#9-recovery--rollback)
+| Parameter | Compatibility Passport |
+| :--- | :--- |
+| **Target Device** | Xiaomi Redmi Note 6 Pro (`tulip`, `twolip`, `A-only`, `ARB 4`) |
+| **Critical Partitions** | **`EFS`**, **`Persist`**, **`Modem`**, **`Boot`** |
+| **Destination Storage** | **MicroSD Card** or **USB-OTG** *(never rely on internal `/sdcard` alone)* |
+| **Windows Log Tool** | [`scripts/tulip_diag.ps1`](../../scripts/tulip_diag.ps1) |
+| **Stock MIUI Tool** | **MiFlash Tool** — strictly **`clean all`** (`flash_all.bat` ONLY) |
 
 ---
 
-## 1. What is this?
+<a id="toc"></a>
+## 📑 Table of Contents
 
-This guide shows beginners how to:
-1. Back up the **irreplaceable hardware calibration & radio partitions** on your Redmi Note 6 Pro before flashing Custom ROMs.
-2. Restore a working system if an update fails.
-3. Safely return to official factory MIUI using **MiFlash Tool** without hard-bricking your phone.
+- [What We Are Doing](#what)
+- [Why You Need This (Plain English)](#why)
+- [What You Will Need](#need)
+- [Step-by-Step Setup](#steps)
+- [Commands Explained](#commands)
+- [Expected Result](#result)
+- [How to Verify](#verify)
+- [Safe Rollback](#rollback)
+- [Common Mistakes](#errors)
 
 ---
 
-## 2. Why do you need it?
+<a id="what"></a>
+## 🎯 What We Are Doing
 
-System files (`system`, `vendor`, `boot`) can always be downloaded again. Unique radio and sensor partitions **cannot**:
+We back up your device's **unique radio and sensor calibration partitions** (`EFS`, `Persist`, `Modem`, `Boot`) to external storage before flashing, capture optional Windows diagnostics, and document the safe paths to restore a broken flash or return to factory MIUI.
 
-| Partition | What Lives Inside | Consequence If Lost / Corrupted |
+---
+
+<a id="why"></a>
+## 💡 Why You Need This (Plain English)
+
+System files (`system`, `vendor`) can be downloaded anytime. Unique factory partitions cannot be replaced from someone else's phone:
+
+| Partition | Stored Hardware Data | If Lost / Wiped |
 | :--- | :--- | :--- |
-| **`EFS` (`Modemst1` / `Modemst2` / `FSG`)** | Device-specific radio calibration, serial numbers, and **IMEI** | No cellular signal, SIM not detected, `IMEI: 0` |
-| **`Persist`** (`/dev/block/mmcblk0p...`) | Factory sensor calibrations (proximity, light, compass, fingerprint) | Screen stays on during calls, broken fingerprint reader |
-| **`Modem` (`NON-HLOS.bin`)** | Qualcomm Snapdragon 636 cellular/Wi-Fi modem firmware | No 4G LTE or Wi-Fi connection |
-| **`Boot`** | Linux kernel + initial ramdisk | Phone gets stuck on Redmi/Mi logo (`fastboot` / bootloop) |
+| **`EFS` (`Modemst1`/`2`/`FSG`)** | Radio calibrations, serial numbers, and **IMEI** | No cellular network, SIM missing, `IMEI: 0` |
+| **`Persist`** | Proximity, light, compass & fingerprint factory calibration | Broken proximity sensor or dead fingerprint scanner |
+| **`Modem` (`NON-HLOS.bin`)** | Snapdragon `636` cellular & Wi-Fi firmware | No `4G` LTE or Wi-Fi |
+| **`Boot`** | Linux kernel + ramdisk | Device hangs on Redmi logo or reboots endlessly |
 
 ---
 
-## 3. Requirements
+<a id="need"></a>
+## 📋 What You Will Need
 
-- **OrangeFox R11.1** (recommended) or **TWRP** Recovery already installed ([Recovery Guide](RECOVERY_INSTALLATION.md)).
-- An external **MicroSD card** or **USB-OTG flash drive** with at least `4 GB` free space *(essential because `Format Data` and FBE encryption erase/hide internal `/sdcard` on Android 17)*.
-- For factory MIUI rollback: a Windows PC, Fastboot drivers (`drivers/install_drivers.cmd`), **MiFlash Tool**, and the official `.tgz` Fastboot ROM for `tulip`.
-
----
-
-## 4. Before you start
+* **OrangeFox `R11.1`** (or **TWRP**) already installed ([Recovery Guide](RECOVERY_INSTALLATION.md)).
+* An external **MicroSD card** or **USB-OTG drive** with `4 GB+` free space *(mandatory because `Format Data` erases internal `/sdcard`)*.
+* For factory MIUI rollback: Windows PC, Fastboot drivers (`drivers/install_drivers.cmd`), **MiFlash Tool**, and the official Global Stable Fastboot `.tgz` for `tulip`.
 
 > [!CAUTION]
-> **CRITICAL SAFETY RULES FOR `tulip`:**
-> 1. **NEVER wipe `Cust` (`/dev/block/mmcblk0p63`), `Persist`, or `Modem`** in OrangeFox/TWRP!
-> 2. **NEVER store your only backup inside Internal Storage (`/sdcard`)** — `Format Data` destroys everything on `/sdcard`, and OrangeFox R11.1 cannot auto-decrypt Android 17 FBE `/data`.
-> 3. **NEVER select `clean all and lock` in MiFlash!** Locking the bootloader while custom/retrofit GPT partitions or non-MIUI images exist will **hard-brick** the device (only EDL/authorized testpoint can fix that).
+> **CRITICAL `tulip` SAFETY WARNING:**
+> 1. **NEVER wipe `Cust` (`/dev/block/mmcblk0p63`), `Persist`, or `Modem`!**
+> 2. **NEVER choose `clean all and lock` in MiFlash!** Relocking the bootloader with custom/retrofit partitions permanently hard-bricks the phone. Always use **`clean all`** (`flash_all.bat`).
 
 ---
 
-## 5. Step-by-step instructions
+<a id="steps"></a>
+## 🛠 Step-by-Step Setup
 
-### Part A — Creating a Critical Partition Backup in OrangeFox / TWRP
+1. Hold **Volume Up + Power** to enter **OrangeFox**.
+2. Open **Backup** and check ONLY: **`EFS`**, **`Persist`**, **`Modem` (Firmware)**, and **`Boot`**.
+3. Tap **Select Storage** -> choose **`MicroSD Card`** or **`USB-OTG`**.
+4. **Swipe to Backup** (`~1–2` minutes), then copy the `Fox/BACKUPS/` folder onto your PC or cloud drive.
+5. *(Optional)* Capture pre-flash device logs via `tulip_diag.ps1` on Windows (command below).
 
-1. Boot into Recovery: hold **Volume Up + Power**.
-2. Open the **Backup** tab.
-3. Select **ONLY these essential partitions** (keep it small and portable):
-   - [x] **`EFS`**
-   - [x] **`Persist`**
-   - [x] **`Modem` (Firmware)**
-   - [x] **`Boot`**
-4. Tap **Select Storage** -> choose **`MicroSD Card`** or **`USB-OTG`**. *(Do NOT leave it on Internal Storage.)*
-5. **Swipe to Backup** and wait ~1–2 minutes until complete.
-6. Copy the generated `Fox/BACKUPS/...` or `TWRP/BACKUPS/...` folder onto your PC and cloud storage.
+---
 
-### Part B — Capturing Windows Pre-Flash Diagnostics (`tulip_diag.ps1`)
-Before or after testing a new Android 17 ROM, you can collect full device diagnostics (logs, partition layout, kernel errors) with the repository utility:
+<a id="commands"></a>
+## 💻 Commands Explained
+
+*Collect Windows ADB/Fastboot diagnostics, partition layout, and kernel/system logs into a timestamped folder:*
 
 ```powershell
-# Saves ADB diagnostics, getprop, logcat/dmesg errors into a timestamped folder
-.\scripts\tulip_diag.ps1 -Action CollectLogs
+powershell -ExecutionPolicy Bypass -File .\scripts\tulip_diag.ps1 -Action CollectLogs
+```
+
+*Rollback `boot.img` safely via Fastboot using `tulip_diag.ps1` (if a kernel flash fails to boot):*
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\tulip_diag.ps1 -Action Rollback
 ```
 
 ---
 
-## 6. Expected result
+<a id="result"></a>
+## 📸 Expected Result
 
-- Backup finishes with `Success` and saves `efs1.emmc.win`, `persist.ext4.win`, `modem...`, and `boot.emmc.win` onto your MicroSD/USB-OTG and PC.
-- Even if a future ROM flash goes wrong, your IMEI and sensors are 100% recoverable.
-
----
-
-## 7. Common mistakes
-
-| Mistake | Result | Correct Practice |
-| :--- | :--- | :--- |
-| Leaving backup storage on `Internal Storage` before `Format Data` | Backup is deleted when you type `yes` | Always choose `MicroSD Card` or `USB-OTG` |
-| Wiping `Persist` or `Modem` before flashing a new ROM | Lost fingerprint/proximity sensors or dead cellular modem | Never touch `Persist`, `Modem`, `EFS`, or `Cust` |
-| Picking `clean all and lock` at the bottom of MiFlash | Permanently bricks unlocked/custom-partitioned Xiaomi phones | Always choose **`clean all`** (`flash_all.bat`) |
-| Unpacking `.tgz` ROM into a path with spaces or Cyrillic/non-ASCII folders | MiFlash fails midway with script path error | Extract directly to `C:\miui_tulip\` |
+* Recovery finishes with `Success` and writes `efs1.emmc.win`, `persist.ext4.win`, `modem...`, and `boot.emmc.win` onto your MicroSD/USB-OTG card.
+* Your IMEI, Wi-Fi MAC, and sensor calibrations are safely archived off the phone.
 
 ---
 
-## 8. Troubleshooting
+<a id="verify"></a>
+## ✅ How to Verify
 
-- **"Can't see MicroSD/USB-OTG" in OrangeFox:** Tap **Mount** -> make sure MicroSD / OTG is mounted, or insert a FAT32/exFAT card before entering Recovery.
-- **No IMEI / dead sensors after someone else wiped `Persist`:** Open **Restore** in OrangeFox, select your MicroSD backup, check **`EFS`** and **`Persist`**, and swipe to restore.
+After copying your backup folder to Windows, confirm the folder contains non-empty `.win` / `.img` files and open **`Menu -> Restore`** in OrangeFox once to confirm Recovery sees the backup timestamp.
 
 ---
 
-## 9. Recovery / rollback
+<a id="rollback"></a>
+## ↩️ Safe Rollback
 
-### Option 1: Restore From Recovery Backup (Fastest)
-1. Boot into OrangeFox (**Volume Up + Power**).
-2. Open **Restore** -> select your MicroSD/USB-OTG backup.
-3. Swipe to restore **`EFS` / `Persist` / `Boot`** (or flash your previous `*-tulip-fixed.zip` + set `Data`/`Cache` to **F2FS** + `Format Data`).
-4. On Windows, you can also run `.\scripts\tulip_diag.ps1 -Action Rollback` or `-Action FlashBoot` if restoring a known-good `boot.img` via Fastboot.
+### Option A — Recovery Restore (Fastest)
+1. Boot into OrangeFox -> tap **Restore** -> select your MicroSD/USB-OTG backup -> restore `EFS` / `Persist` / `Boot`.
+2. Flash a verified working `*-tulip-fixed.zip`, switch `Data` + `Cache` -> **F2FS**, and run `Format Data` (`yes`).
 
-### Option 2: Full Factory Reset to Official MIUI via MiFlash
-Use this when returning completely to stock MIUI or clearing messy retrofit state:
-1. Download the official **Global Stable Fastboot `.tgz`** MIUI firmware for **Redmi Note 6 Pro (`tulip`)**.
-2. Extract the `.tgz` cleanly (twice if needed: `.tgz` -> `.tar` -> folder) into `C:\tulip_stock\` (no spaces or special characters).
-3. Boot the phone into **Fastboot** (**Volume Down + Power**) and connect via **USB 2.0**.
-4. Open **MiFlash Tool** -> click **Select** -> choose `C:\tulip_stock\`.
-5. **Bottom-right selector:** Set it strictly to **`clean all`** (`flash_all.bat`) — **NEVER `clean all and lock`**!
-6. Click **Flash** and wait for `success`. The phone returns to factory MIUI partition layout.
+### Option B — Full Return to Factory MIUI (`MiFlash`)
+1. Download the official **Global Stable Fastboot `.tgz`** MIUI firmware for **Redmi Note 6 Pro (`tulip`)** (check `ARB 4` — never downgrade to `ARB 3`).
+2. Extract cleanly to `C:\tulip_stock\` (no spaces or special characters).
+3. Enter **Fastboot** (**Volume Down + Power**) on a black **USB 2.0** port.
+4. Open **MiFlash Tool** -> **Select** `C:\tulip_stock\`.
+5. Bottom-right selector: choose strictly **`clean all`** (`flash_all.bat`) -> click **Flash** -> wait for `success`.
+
+---
+
+<a id="errors"></a>
+## ❓ Common Mistakes
+
+* **Keeping the backup on Internal Storage before `Format Data`:** Everything in `/sdcard` is wiped when you confirm `yes`.
+* **MicroSD/OTG not shown in OrangeFox:** Open **Mount** in OrangeFox and mount MicroSD / OTG, or use a FAT32/exFAT formatted card.
+* **Extracting `.tgz` into a folder path with spaces/non-ASCII text:** Causes MiFlash script errors; always use short ASCII paths like `C:\tulip_stock\`.
+
+---
+
+⬅️ **Previous:** [Recovery & F2FS Guide](RECOVERY_INSTALLATION.md) | [🏠 Home](../../README.md) | ➡️ **Next:** [Partitions Explained](PARTITIONS_EXPLAINED.md)

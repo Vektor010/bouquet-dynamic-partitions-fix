@@ -4,6 +4,17 @@ All notable technical updates to this toolkit are documented in this file.
 
 ---
 
+## [2.4.0] - 2026-12-07
+
+### Added & Changed
+* **Vektor010 Dark Cyber-Obsidian Visual Standard & Bilingual Standardization:**
+  * Added standardized Russian root documentation [`README.ru.md`](README.ru.md) alongside [`README.md`](README.md) (`style=flat-square` badges in `#00F0FF`/`#8B5CF6`/`#10B981`/`#F59E0B`, `<a id="...">` HTML anchors, bilingual `RU`/`EN` header switchers, and unified NexCore PC / Vektor010 community promo footer). Preserved legacy [`README_RU.md`](README_RU.md) as a clean redirect notice.
+  * Replaced all static text `mermaid` blocks in [`README.md`](README.md), [`README.ru.md`](README.ru.md), [`docs/en/GETTING_STARTED.md`](docs/en/GETTING_STARTED.md), [`docs/ru/GETTING_STARTED.md`](docs/ru/GETTING_STARTED.md), and [`docs/diagrams/architecture.md`](docs/diagrams/architecture.md) with native 60fps animated Cyber-Obsidian SVGs (`cyber_60fps_divider.svg`, `cyber_60fps_flow_en.svg`, `cyber_60fps_flow_ru.svg`, `cyber_60fps_partitions_en.svg`, upgraded `cyber_60fps_partitions.svg`, `cyber_60fps_recovery_en.svg`, and `cyber_60fps_recovery_ru.svg`).
+  * Unified user guides (`docs/en/` and `docs/ru/`) with top breadcrumb trails, language switcher badges, compatibility passport tables, explicit `<a id="...">` anchors, 9 standardized beginner-friendly sections, One-Click Copy Safe code blocks, and bottom Previous/Home/Next navigation bars.
+  * Updated live GitHub repository description and indexed 20 SEO GitHub Topics (`tulip`, `redmi-note-6-pro`, `retrofit-dynamic-partitions`, `error-1`, `bootloop-fix`, etc.).
+
+---
+
 ## [2.3.0] - 2026-12-07
 
 ### Added

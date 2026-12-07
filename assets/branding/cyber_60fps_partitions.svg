@@ -1,80 +1,90 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 340" width="1120" height="340" role="img" aria-label="Схема Retrofit Dynamic Partitions и исправления cust на Tulip">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="100%" height="100%" role="img" aria-label="Схема Retrofit Dynamic Partitions и исправления cust на Tulip">
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#050814"/>
-      <stop offset="100%" stop-color="#0B1026"/>
+    <style>
+      .flow-line { stroke-dasharray: 6 5; animation: dashMove 1.2s linear infinite; }
+      @keyframes dashMove { to { stroke-dashoffset: -22; } }
+    </style>
+    <radialGradient id="bgRad" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#19103B"/>
+      <stop offset="55%" stop-color="#080B1A"/>
+      <stop offset="100%" stop-color="#03050C"/>
+    </radialGradient>
+    <linearGradient id="cardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#141B34" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#080C1B" stop-opacity="0.98"/>
     </linearGradient>
-    <filter id="gGlow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="3" result="blur"/>
+    <pattern id="grid32" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1E293B" stroke-width="0.8" opacity="0.32"/>
+    </pattern>
+    <filter id="gGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="4.5" result="blur"/>
       <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
   </defs>
 
-  <rect width="1120" height="340" rx="14" fill="url(#bg)" stroke="#1E293B" stroke-width="1.5"/>
+  <rect width="1200" height="340" rx="16" fill="url(#bgRad)"/>
+  <rect width="1200" height="340" rx="16" fill="url(#grid32)"/>
+  <rect x="2" y="2" width="1196" height="336" rx="15" fill="none" stroke="#4C1D95" stroke-width="1.5"/>
 
-  <text x="36" y="38" fill="#00F0FF" font-family="Consolas, monospace" font-size="13" letter-spacing="1.5">АРХИТЕКТУРА RETROFIT SUPER И ИСПРАВЛЕНИЕ ERROR 1 НА TULIP</text>
+  <text x="36" y="38" fill="#00F0FF" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="700" letter-spacing="1.4">АРХИТЕКТУРА RETROFIT SUPER И ИСПРАВЛЕНИЕ ERROR 1 НА TULIP</text>
 
-  <!-- Left: Physical eMMC -->
-  <g transform="translate(36, 62)">
-    <rect x="0" y="0" width="320" height="244" rx="10" fill="#0B1128" stroke="#8B5CF6" stroke-width="1.4"/>
-    <text x="16" y="28" fill="#E2E8F0" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700">1. Физическая память eMMC (GPT)</text>
+  <!-- Слева: Физическая память -->
+  <g transform="translate(36, 60)">
+    <rect width="340" height="248" rx="12" fill="url(#cardGrad)" stroke="#8B5CF6" stroke-width="1.5"/>
+    <text x="16" y="28" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="15" font-weight="700">1. Физическая память eMMC (GPT)</text>
 
-    <rect x="16" y="46" width="288" height="44" rx="6" fill="#171E3E" stroke="#38BDF8"/>
-    <text x="28" y="66" fill="#38BDF8" font-family="Consolas, monospace" font-size="13" font-weight="700">system (mmcblk0p61)</text>
-    <text x="28" y="82" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">Завод: 3.0 GiB (или увеличен)</text>
+    <rect x="16" y="46" width="308" height="44" rx="8" fill="#131C3D" stroke="#00F0FF"/>
+    <text x="28" y="66" fill="#00F0FF" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="700">system (физический блок)</text>
+    <text x="28" y="82" fill="#CBD5E1" font-family="ui-monospace, Consolas, monospace" font-size="11">Основная база для ретрофит-группы super</text>
 
-    <rect x="16" y="100" width="288" height="44" rx="6" fill="#1F122B" stroke="#F43F5E"/>
-    <text x="28" y="120" fill="#FB7185" font-family="Consolas, monospace" font-size="13" font-weight="700">cust (mmcblk0p63) — ПРИЧИНА ERROR 1</text>
-    <text x="28" y="136" fill="#CBD5E1" font-family="Consolas, monospace" font-size="11">Tulip: 871 366 656 B vs Whyred: 872 415 232 B</text>
+    <rect x="16" y="100" width="308" height="44" rx="8" fill="#1F1526" stroke="#F59E0B"/>
+    <text x="28" y="120" fill="#F59E0B" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="700">cust (mmcblk0p63) — ПРИЧИНА ERROR 1</text>
+    <text x="28" y="136" fill="#CBD5E1" font-family="ui-monospace, Consolas, monospace" font-size="11">Tulip: 871 366 656 Б vs Whyred: 872 415 232 Б</text>
 
-    <rect x="16" y="154" width="288" height="36" rx="6" fill="#131C36" stroke="#64748B"/>
-    <text x="28" y="177" fill="#94A3B8" font-family="Consolas, monospace" font-size="12">cache (mmcblk0p60) ➔ F2FS</text>
+    <rect x="16" y="154" width="308" height="36" rx="8" fill="#0D2229" stroke="#10B981"/>
+    <text x="28" y="177" fill="#10B981" font-family="ui-monospace, Consolas, monospace" font-size="12">cache и userdata -&gt; F2FS + fscrypt v2</text>
 
-    <rect x="16" y="198" width="288" height="34" rx="6" fill="#0D2229" stroke="#10B981"/>
-    <text x="28" y="220" fill="#34D399" font-family="Consolas, monospace" font-size="12">userdata (mmcblk0p64) ➔ F2FS + fscrypt v2</text>
+    <rect x="16" y="198" width="308" height="36" rx="8" fill="#12182F" stroke="#8B5CF6" stroke-opacity="0.7"/>
+    <text x="28" y="221" fill="#CBD5E1" font-family="ui-monospace, Consolas, monospace" font-size="12">EFS / Persist / Modem -&gt; НЕ ОЧИЩАТЬ</text>
   </g>
 
-  <!-- Middle: Patcher & dm-linear -->
-  <g transform="translate(382, 86)">
-    <path d="M 0 42 L 62 42" stroke="#00F0FF" stroke-width="2" stroke-dasharray="6 4">
-      <animate attributeName="stroke-dashoffset" values="20;0" dur="1s" repeatCount="indefinite"/>
-    </path>
-    <polygon points="62,37 74,42 62,47" fill="#00F0FF"/>
+  <path d="M 376 184 L 444 184" stroke="#00F0FF" stroke-width="2.2" fill="none" class="flow-line"/>
+  <circle r="4" fill="#00F0FF" filter="url(#gGlow)"><animateMotion dur="1.6s" repeatCount="indefinite" path="M 376 184 L 444 184"/></circle>
 
-    <rect x="76" y="0" width="244" height="196" rx="10" fill="#0E1733" stroke="#00F0FF" stroke-width="1.5" filter="url(#gGlow)"/>
-    <text x="94" y="28" fill="#00F0FF" font-family="Consolas, monospace" font-size="13" font-weight="700">2. ПАТЧЕР + LIBLP</text>
-    <text x="94" y="54" fill="#E2E8F0" font-family="Segoe UI, sans-serif" font-size="13">unsparse_super_empty.img</text>
-    <text x="94" y="74" fill="#E2E8F0" font-family="Segoe UI, sans-serif" font-size="13">super_dummy.img</text>
-    <rect x="92" y="90" width="212" height="44" rx="6" fill="#050814" stroke="#8B5CF6"/>
-    <text x="102" y="109" fill="#FB7185" font-family="Consolas, monospace" font-size="12">0x34000000 (832 MiB)</text>
-    <text x="102" y="126" fill="#34D399" font-family="Consolas, monospace" font-size="12">➔ 0x33F00000 (830.8 MiB)</text>
-    <text x="94" y="158" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">+ Пересчёт SHA-256</text>
-    <text x="94" y="176" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">  заголовка и таблиц LpMeta</text>
-
-    <path d="M 320 98 L 368 98" stroke="#8B5CF6" stroke-width="2" stroke-dasharray="6 4">
-      <animate attributeName="stroke-dashoffset" values="20;0" dur="1s" repeatCount="indefinite"/>
-    </path>
-    <polygon points="368,93 380,98 368,103" fill="#8B5CF6"/>
+  <!-- Центр: Патч liblp -->
+  <g transform="translate(444, 78)">
+    <rect width="276" height="212" rx="12" fill="url(#cardGrad)" stroke="#00F0FF" stroke-width="1.6" filter="url(#gGlow)"/>
+    <text x="18" y="30" fill="#00F0FF" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="700">2. ПАТЧЕР + LIBLP</text>
+    <text x="18" y="56" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="13">unsparse_super_empty.img</text>
+    <text x="18" y="76" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="13">super_dummy.img</text>
+    <rect x="18" y="92" width="240" height="46" rx="8" fill="#050814" stroke="#8B5CF6"/>
+    <text x="28" y="112" fill="#F59E0B" font-family="ui-monospace, Consolas, monospace" font-size="12">0x34000000 (832.0 MiB)</text>
+    <text x="28" y="129" fill="#10B981" font-family="ui-monospace, Consolas, monospace" font-size="12">-&gt; 0x33F00000 (830.8 MiB)</text>
+    <text x="18" y="164" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12">+ Пересчёт SHA-256 заголовка 0PLA</text>
+    <text x="18" y="186" fill="#10B981" font-family="ui-monospace, Consolas, monospace" font-size="11">Статус: готово для dm-linear</text>
   </g>
 
-  <!-- Right: Virtual Super Pool -->
-  <g transform="translate(766, 62)">
-    <rect x="0" y="0" width="318" height="244" rx="10" fill="#0B1128" stroke="#00F0FF" stroke-width="1.4"/>
-    <text x="16" y="28" fill="#E2E8F0" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700">3. Пул qti_dynamic_partitions</text>
-    <text x="16" y="48" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">Объединение system + cust через dm-linear</text>
+  <path d="M 720 184 L 788 184" stroke="#8B5CF6" stroke-width="2.2" fill="none" class="flow-line"/>
+  <circle r="4" fill="#8B5CF6" filter="url(#gGlow)"><animateMotion dur="1.6s" repeatCount="indefinite" path="M 720 184 L 788 184"/></circle>
 
-    <rect x="16" y="64" width="286" height="30" rx="6" fill="#13223F" stroke="#00F0FF"/>
-    <text x="28" y="84" fill="#F8FAFC" font-family="Consolas, monospace" font-size="13">/system (динамический)</text>
+  <!-- Справа: Виртуальный пул -->
+  <g transform="translate(788, 60)">
+    <rect width="376" height="248" rx="12" fill="url(#cardGrad)" stroke="#10B981" stroke-width="1.5"/>
+    <text x="18" y="28" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="15" font-weight="700">3. Пул qti_dynamic_partitions</text>
+    <text x="18" y="48" fill="#CBD5E1" font-family="ui-monospace, Consolas, monospace" font-size="11">Слияние system + cust через dm-linear (~6.2 ГБ)</text>
 
-    <rect x="16" y="102" width="286" height="30" rx="6" fill="#181F44" stroke="#8B5CF6"/>
-    <text x="28" y="122" fill="#F8FAFC" font-family="Consolas, monospace" font-size="13">/system_ext (динамический)</text>
+    <rect x="18" y="64" width="340" height="32" rx="8" fill="#13223F" stroke="#00F0FF"/>
+    <text x="30" y="85" fill="#F8FAFC" font-family="ui-monospace, Consolas, monospace" font-size="13">/system (динамический)</text>
 
-    <rect x="16" y="140" width="286" height="30" rx="6" fill="#181F44" stroke="#8B5CF6"/>
-    <text x="28" y="160" fill="#F8FAFC" font-family="Consolas, monospace" font-size="13">/product (динамический)</text>
+    <rect x="18" y="104" width="340" height="32" rx="8" fill="#181F44" stroke="#8B5CF6"/>
+    <text x="30" y="125" fill="#F8FAFC" font-family="ui-monospace, Consolas, monospace" font-size="13">/system_ext (динамический)</text>
 
-    <rect x="16" y="178" width="286" height="30" rx="6" fill="#13223F" stroke="#38BDF8"/>
-    <text x="28" y="198" fill="#F8FAFC" font-family="Consolas, monospace" font-size="13">/vendor &amp; /odm (динамические)</text>
+    <rect x="18" y="144" width="340" height="32" rx="8" fill="#181F44" stroke="#8B5CF6"/>
+    <text x="30" y="165" fill="#F8FAFC" font-family="ui-monospace, Consolas, monospace" font-size="13">/product (динамический)</text>
 
-    <text x="16" y="230" fill="#34D399" font-family="Consolas, monospace" font-size="12">✓ Прошивка проходит с Status 0</text>
+    <rect x="18" y="184" width="340" height="32" rx="8" fill="#13223F" stroke="#00F0FF"/>
+    <text x="30" y="205" fill="#F8FAFC" font-family="ui-monospace, Consolas, monospace" font-size="13">/vendor и /odm (динамические)</text>
+
+    <text x="18" y="236" fill="#10B981" font-family="ui-monospace, Consolas, monospace" font-size="12">OK: прошивка завершается со Status 0</text>
   </g>
 </svg>

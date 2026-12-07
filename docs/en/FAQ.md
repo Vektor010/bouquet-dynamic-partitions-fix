@@ -1,115 +1,135 @@
-# Frequently Asked Questions (FAQ) — Redmi Note 6 Pro (`tulip`)
+[🏠 Home](../../README.md) › **[Guides Index](README.md)** › **FAQ**
 
-[Русская версия](../ru/FAQ.md) | [Docs Index](README.md) | [Main README](../../README.md)
+[![English](https://img.shields.io/badge/Language-English-00F0FF.svg?style=flat-square)](FAQ.md)
+[![Русский](https://img.shields.io/badge/Язык-Русский-8B5CF6.svg?style=flat-square)](../ru/FAQ.md)
 
-**Target device:** Xiaomi Redmi Note 6 Pro (`tulip` / `twolip`, Snapdragon 636)
+# ❓ Frequently Asked Questions (FAQ) — Redmi Note 6 Pro (`tulip`)
 
----
-
-## Table of Contents
-
-1. [What is this?](#1-what-is-this)
-2. [Why do you need it?](#2-why-do-you-need-it)
-3. [Requirements](#3-requirements)
-4. [Before you start](#4-before-you-start)
-5. [Step-by-step instructions](#5-step-by-step-instructions)
-6. [Expected result](#6-expected-result)
-7. [Common mistakes](#7-common-mistakes)
-8. [Troubleshooting](#8-troubleshooting)
-9. [Recovery / rollback](#9-recovery--rollback)
-
----
-
-## 1. What is this?
-
-This FAQ answers the most common real-world questions asked by Redmi Note 6 Pro (`tulip`) users across India, XDA, GitHub, and Telegram ROM channels when upgrading to Android 15, 16, or 17.
-
-### Quick Q&A
-
-**Q1: Is patching the ROM ZIP safe? Does it touch my IMEI, bootloader, or hardware?**
-No. The patcher only creates a new ZIP copy (`*-tulip-fixed.zip`) where two metadata headers (`unsparse_super_empty.img` / `super_dummy.img`) match your phone's real `cust` size (`871,366,656` bytes instead of `872,415,232` bytes). It never touches your phone's GPT, bootloader, `EFS`/`IMEI`, `Persist`, or `Modem`.
-
-**Q2: Do I have to re-patch after flashing a new monthly ROM update or clean flash?**
-Only if the ROM developer has not baked the `tulip` `cust` fix (`871,366,656` B) directly into their `whyred`/`sdm636` release. Running `.\scripts\patch_tulip_dynamic_rom.ps1 -RomZip "update.zip"` is harmless: if it is already patched, the script tells you automatically.
-
-**Q3: Do I need Python installed on Windows to patch the ROM?**
-**No!** `scripts/patch_tulip_dynamic_rom.ps1` uses built-in Windows PowerShell and `.NET` (`System.IO.Compression` + `SHA256`) — zero Python and zero 7-Zip needed. Python `3.8+` (`scripts/patch_tulip_dynamic_rom.py`) is only needed on Linux/macOS or for the manual hex+Python method.
-
-**Q4: My ZIP file is on Android 17 and OrangeFox R11.1 shows weird random folder names in `/sdcard`!**
-That is expected! OrangeFox `R11.1` cannot auto-decrypt Android 17 File-Based Encryption (`FBE`) `/data`. Put your `*-tulip-fixed.zip` on a **MicroSD card**, **USB-OTG drive**, or flash from your PC with **`adb sideload`**.
-
-**Q5: What about OrangeFox R12 vs R11.1 on `tulip`?**
-On some Redmi Note 6 Pro units, OrangeFox R12 freezes on the OrangeFox splash screen. If R12 hangs, use **`OrangeFox R11.1` (`fox_R11.1`)** instead.
-
-**Q6: Which ROMs and kernels are actually tested on real `tulip` hardware in this project?**
-Hardware-verified in our repository logs: **VoltageOS 6.0 (v4/v7/v11 — Android 16/17)**, **Project Infinity-X v4.2**, and **Project Infinity-X v4.3 (Dec 7 Vanilla)**, plus **SanKernel 1.2.1** (`4.19`, `2.2 GHz`) and **SouthWest-NG-0.23.0** (`IKCONFIG` verified). See full matrix in **[Device Compatibility](DEVICE_COMPATIBILITY.md)** and **[Kernel Guide](../../kernels/README.md)**.
-
-**Q7: Can I flash Magisk, KernelSU, or APatch alongside these ROMs?**
-Yes, after your ROM boots normally:
-- **Magisk:** Rename `Magisk-*.apk` to `.zip` and flash in OrangeFox (if `/data` isn't decrypted in R11.1, send via `adb sideload`), OR patch `boot.img` on Android and flash via `fastboot flash boot patched_boot.img`.
-- **KernelSU / APatch / BakaSU:** Supported by compatible kernels/boot images; flash the boot image via Fastboot or OrangeFox. *(Always keep your original `boot.img` backed up!)*
-
-**Q8: Will I lose WhatsApp chats, photos, or installed apps?**
-When switching to **F2FS** and running **`Format Data` (`yes`)** for the first time, **yes — internal storage is completely erased**. Always copy photos and backups to a PC or MicroSD beforehand.
-
----
-
-## 2. Why do you need it?
-
-Understanding the difference between `whyred` (`872,415,232` B `cust`) and `tulip` (`871,366,656` B `cust`) — plus the difference between `Error 1` and the `F2FS` recovery bootloop — saves beginners from wiping `Cust`, `Persist`, or flashing stock images blindly.
-
----
-
-## 3. Requirements
-
-To use the guides and scripts referenced in this FAQ:
-- Unlocked Redmi Note 6 Pro (`tulip`)
-- Windows 10/11 (PowerShell built-in) or Linux/macOS (Python `3.8+`)
-- OrangeFox `R11.1` Recovery (`fox_R11.1`) and ADB/Fastboot tools ([Getting Started](GETTING_STARTED.md))
-
----
-
-## 4. Before you start
-
-> [!CAUTION]
-> Always create a backup of `EFS`, `Persist`, `Modem`, and `Boot` onto a MicroSD card or USB-OTG **before** formatting or flashing any ROM ([Backup & Restore Guide](BACKUP_AND_RESTORE.md)). Never wipe `Cust`.
-
----
-
-## 5. Step-by-step instructions
-
-If you just arrived from Google or Telegram with a specific problem, pick your starting guide:
-
-| What You Need Right Now | Guide to Follow |
+| Parameter | Compatibility Passport |
 | :--- | :--- |
-| Full beginner walkthrough from scratch | **[Getting Started Guide](GETTING_STARTED.md)** |
-| Fix `Error 1: Block device cust size is too small` automatically | **[Automated Patcher Guide](AUTOMATIC_PATCH_GUIDE.md)** |
-| Install OrangeFox + flash ROM + set `Data`/`Cache` to `F2FS` | **[Recovery Installation & F2FS Guide](RECOVERY_INSTALLATION.md)** |
-| Fix a specific error code (`Error 1`, `Access is denied`, R12 freeze, bootloop) | **[Errors & Solutions](ERRORS_AND_SOLUTIONS.md)** |
+| **Target Hardware** | Xiaomi Redmi Note 6 Pro (`tulip`, `twolip`, `SDM636`) |
+| **Covered Topics** | Patch safety, OTA updates, Windows Python-free mode, `R11.1` `/sdcard` FBE, `R12` logo freeze, Magisk/KernelSU, data wipe |
+| **Verified Builds** | **VoltageOS `6.0`** (`v4/v7/v11`), **Project Infinity-X** (`v4.2 / v4.3`), **`SanKernel 1.2.1`**, **`SouthWest-NG 0.23.0`** |
 
 ---
 
-## 6. Expected result
+<a id="toc"></a>
+## 📑 Table of Contents
 
-Once you match the ROM ZIP with `patch_tulip_dynamic_rom.ps1`, flash via MicroSD/OTG or `adb sideload`, switch `Data` + `Cache` to **F2FS**, and confirm `Format Data` (`yes`), Android 15–17 boots cleanly in **3–7 minutes**.
-
----
-
-## 7. Common mistakes
-
-- Checking **`Cust`** inside Wipe / Advanced Wipe.
-- Clicking **Reboot System** immediately after flashing without setting `Data`/`Cache` to **F2FS** and running `Format Data`.
-- Selecting **`clean all and lock`** in MiFlash when rolling back to MIUI.
-
----
-
-## 8. Troubleshooting
-
-For driver permission issues, USB 3.0 Fastboot disconnects on AMD Ryzen PCs, checksum errors, or R11 `Fox Addons` errors, see **[Errors & Solutions](ERRORS_AND_SOLUTIONS.md)** and **[Fastboot Cheat Sheet](FASTBOOT_CHEAT_SHEET.md)**.
+- [What We Are Doing](#what)
+- [Why You Need This (Plain English)](#why)
+- [What You Will Need](#need)
+- [Step-by-Step Setup (Top Q&As)](#steps)
+- [Commands Explained](#commands)
+- [Expected Result](#result)
+- [How to Verify](#verify)
+- [Safe Rollback](#rollback)
+- [Common Mistakes](#errors)
 
 ---
 
-## 9. Recovery / rollback
+<a id="what"></a>
+## 🎯 What We Are Doing
 
-- **ROM bootloop:** Hold **Volume Up + Power** -> OrangeFox -> flash another verified `*-tulip-fixed.zip` + **F2FS** + `Format Data` (`yes`).
-- **Return to factory MIUI:** Follow MiFlash **`clean all`** (`flash_all.bat` ONLY) in **[Backup & Restore Guide](BACKUP_AND_RESTORE.md)**.
+We answer the most frequent questions asked by **Redmi Note 6 Pro (`tulip`)** owners from India, XDA, GitHub, and Telegram ROM channels before flashing Android `15`, `16`, or `17`.
+
+---
+
+<a id="why"></a>
+## 💡 Why You Need This (Plain English)
+
+Understanding why `whyred` (`872,415,232` B `cust`) triggers `Error 1` on `tulip` (`871,366,656` B `cust`), why OrangeFox `R11.1` shows encrypted folder names on Android `17`, and why **F2FS** prevents bootloops protects newcomers from wiping `Cust` or `Persist`.
+
+---
+
+<a id="need"></a>
+## 📋 What You Will Need
+
+* Unlocked Xiaomi Redmi Note 6 Pro (`tulip`).
+* Windows `10/11` (built-in PowerShell/`.NET`) or Linux/macOS (`Python 3.8+`).
+* **OrangeFox `R11.1` (`fox_R11.1`)** + MicroSD/USB-OTG or USB `2.0` cable for `adb sideload`.
+
+---
+
+<a id="steps"></a>
+## 🛠 Step-by-Step Setup (Top Q&As)
+
+### Q1: Is patching the ROM ZIP safe? Does it touch my IMEI or bootloader?
+Yes, completely safe. It creates a duplicate `*-tulip-fixed.zip` adjusting only `cust` inside `unsparse_super_empty.img` / `super_dummy.img` (`872,415,232` -> `871,366,656` B) plus `0PLA` `SHA-256`. It never touches GPT, bootloader, `EFS`, `Persist`, or `Modem`.
+
+### Q2: Do I need Python installed on Windows?
+**No!** [`scripts/patch_tulip_dynamic_rom.ps1`](../../scripts/patch_tulip_dynamic_rom.ps1) runs natively via Windows PowerShell and `.NET`. Python `3.8+` (`patch_tulip_dynamic_rom.py`) is only for Linux/macOS or manual hex checks.
+
+### Q3: OrangeFox `R11.1` shows weird random folder names inside `/sdcard` on Android `17`!
+That is expected. `R11.1` cannot auto-decrypt Android `17` `FBE` `/data`. Store `*-tulip-fixed.zip` on a **MicroSD card**, **USB-OTG**, or flash from PC via **`adb sideload`**.
+
+### Q4: Should I use OrangeFox `R12` or `R11.1` on `tulip`?
+Some `tulip` devices hang on the splash screen with unofficial **OrangeFox `R12`**. If `R12` freezes, flash **`OrangeFox R11.1` (`fox_R11.1`)**.
+
+### Q5: Which ROMs and kernels are actually tested on real `tulip` hardware here?
+Hardware-verified in our logs: **VoltageOS `6.0` (`v4/v7/v11`)**, **Project Infinity-X `v4.2`**, **Project Infinity-X `v4.3` (Dec 7 Vanilla)**, **`SanKernel 1.2.1` (`4.19`, `2.2 GHz`)**, and **`SouthWest-NG-0.23.0`** (`IKCONFIG` audit). See [Device Compatibility](DEVICE_COMPATIBILITY.md) and [Kernel Guide](../../kernels/README.md).
+
+### Q6: Can I install Magisk, KernelSU, or APatch?
+Yes, after first boot:
+* **Magisk:** Rename `Magisk-*.apk` -> `.zip` and install via MicroSD or `adb sideload`, OR patch `boot.img` and flash via Fastboot.
+* **KernelSU / APatch / BakaSU:** Supported with compatible kernels/`boot.img` images *(keep your stock `boot.img` backed up!)*.
+
+### Q7: Will switching to F2FS erase photos and WhatsApp chats?
+Yes. Converting `/data` to **F2FS** + **`Format Data` (`yes`)** wipes internal storage completely. Always move personal files to a PC first!
+
+### Q8: Do I need to re-patch future monthly ROM updates?
+Only if the maintainer hasn't built `tulip`'s `871,366,656`-byte `cust` (or `6,236,930,048`-byte dynamic layout) into that ZIP. Checking with `-WhatIf` is safe and instant.
+
+---
+
+<a id="commands"></a>
+## 💻 Commands Explained
+
+*Test any ROM update `.zip` safely without modifying it:*
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\patch_tulip_dynamic_rom.ps1 -RomZip "C:\ROMs\update.zip" -WhatIf
+```
+
+*Flash a Magisk ZIP via `adb sideload` when `/sdcard` is encrypted in OrangeFox `R11.1`:*
+
+```powershell
+adb sideload "C:\Tools\Magisk-v28.zip"
+```
+
+---
+
+<a id="result"></a>
+## 📸 Expected Result
+
+You avoid guesswork on encrypted `/data`, pick verified `R11.1` + `F2FS` settings, and keep `EFS`, `Persist`, and `Cust` completely intact.
+
+---
+
+<a id="verify"></a>
+## ✅ How to Verify
+
+After booting Android, run root/Magisk app verification or check active storage mount (`f2fs`) and device prop (`tulip`) via ADB:
+
+```powershell
+adb shell getprop ro.product.device
+```
+
+---
+
+<a id="rollback"></a>
+## ↩️ Safe Rollback
+
+Boot into **OrangeFox `R11.1`** (**Volume Up + Power**) -> **Restore** `Boot` / `EFS` from MicroSD, or return to official MIUI using MiFlash **`clean all`** ([Backup & Restore](BACKUP_AND_RESTORE.md)).
+
+---
+
+<a id="errors"></a>
+## ❓ Common Mistakes
+
+* Wiping **`Cust`** inside Recovery -> breaks nothing good, fixes zero `Error 1` issues.
+* Using `Fox Addons` in `R11.1` -> triggers `File doesn't exist`; flash `Magisk*.zip` via **Install** / `adb sideload` instead.
+
+---
+
+⬅️ **Previous:** [Fastboot Cheat Sheet](FASTBOOT_CHEAT_SHEET.md) | [🏠 Home](../../README.md) | [Guides Index](README.md)

@@ -1,68 +1,100 @@
-# ⚡ Автоматический патчер прошивок (исправление Error 1 на Tulip)
+[🏠 Главная](../../README.ru.md) › **[Документация](README.md)** › **Автоматический патчер**
 
-[🇬🇧 English Version](../en/AUTOMATIC_PATCH_GUIDE.md) | [📚 К оглавлению](README.md) | [🏠 Главная](../../README_RU.md)
+[![English](https://img.shields.io/badge/Language-English-00F0FF.svg?style=flat-square)](../en/AUTOMATIC_PATCH_GUIDE.md)
+[![Русский](https://img.shields.io/badge/Язык-Русский-8B5CF6.svg?style=flat-square)](AUTOMATIC_PATCH_GUIDE.md)
 
----
+# ⚡ Автоматический патчер прошивки (исправление `Error 1`)
 
-## 1. Что это?
-
-Инструмент за 5–20 секунд исправляет ошибку **`Error 1: Block device cust size is too small`** внутри `.zip`-архива прошивки для **Redmi Note 6 Pro (`tulip`)** и сохраняет готовую копию `*-tulip-fixed.zip`.
-
----
-
-## 2. Зачем это нужно?
-
-Многие кастомные ROM Android 15, 16 и 17 выходят единым архивом **`bouquet`** сразу для **Redmi Note 5 Pro (`whyred`)** и **Redmi Note 6 Pro (`tulip`)**.
-* На `whyred` физический раздел `cust` равен `832` МиБ (`872 415 232` байт).
-* На `tulip` раздел `cust` равен `830.8` МиБ (`871 366 656` байт) — ровно на `1` МиБ (`1 048 576` байт) меньше.
-
-Из-за этого библиотека `liblp` в OrangeFox/TWRP прерывает установку с **Error 1**. Патчер меняет размер в `unsparse_super_empty.img` и `super_dummy.img` и пересчитывает контрольные суммы **SHA-256** заголовка `LpMetadataHeader`.
+| Параметр | Паспорт совместимости |
+| :--- | :--- |
+| **Поддерживаемые архивы** | Общие архивы `.zip` с Dynamic Partitions для `bouquet` / `whyred` (`Android 15–17`) |
+| **Зависимости на Windows** | **Нет** — работает встроенный PowerShell `5.1+` и `.NET` ([`patch_tulip_dynamic_rom.ps1`](../../scripts/patch_tulip_dynamic_rom.ps1)) |
+| **Linux / macOS** | `Python 3.8+` (`7z` по желанию) ([`patch_tulip_dynamic_rom.py`](../../scripts/patch_tulip_dynamic_rom.py)) |
+| **Байтовая правка** | `872 415 232` (`0x34000000`) ➔ `871 366 656` (`0x33F00000`) + пересчёт `0PLA` **SHA-256** |
+| **Безопасность оригинала** | Исходный `.zip` не изменяется — создаётся новая копия `*-tulip-fixed.zip` |
 
 ---
 
-## 3. Требования
+<a id="toc"></a>
+## 📑 Содержание
 
-| Режим | ОС | Нужен ли Python / 7-Zip? | Скрипт |
-| :--- | :--- | :--- | :--- |
-| **Встроенный режим `.NET` на Windows (рекомендуется)** | Windows 10 / 11 (64-bit) | **Нет** (работает на штатном PowerShell 5.1+, без Python и 7-Zip) | [`scripts/patch_tulip_dynamic_rom.ps1`](../../scripts/patch_tulip_dynamic_rom.ps1) |
-| **Кроссплатформенный режим Python** | Windows / Linux / macOS | Python `3.8+` (`7z` опционально для ускорения) | [`scripts/patch_tulip_dynamic_rom.py`](../../scripts/patch_tulip_dynamic_rom.py) |
+- [Что делаем](#what)
+- [Зачем это нужно простыми словами](#why)
+- [Что понадобится](#need)
+- [Пошаговая настройка](#steps)
+- [Команды с объяснением](#commands)
+- [Ожидаемый результат](#result)
+- [Как проверить](#verify)
+- [Как безопасно откатить](#rollback)
+- [Частые ошибки](#errors)
 
 ---
 
-## 4. Перед началом
+<a id="what"></a>
+## 🎯 Что делаем
 
-* **Не патчите прошивку зря, если она уже шьётся:** если в `dynamic_partitions_op_list` уже прописан размер `tulip` (`6 236 930 048` байт для группы, а не `872 415 232`), ошибка Error 1 не возникает. Если патчер пишет `No Whyred cust size (872415232) found`, прошивку можно шить без патча.
-* **Исходный файл сохраняется:** оригинал `.zip` не перезаписывается без флага `-Force` / `--force`.
+Мы превращаем архив прошивки `whyred`/`bouquet` (который выдаёт на Redmi Note 6 Pro ошибку размера раздела) в готовую для `tulip` сборку `*-tulip-fixed.zip` за несколько секунд на компьютере, не затрагивая память самого телефона.
 
 ---
 
-## 5. Пошаговая инструкция
+<a id="why"></a>
+## 💡 Зачем это нужно простыми словами
 
-### Способ 1: Перетаскивание мышью (самый простой на Windows)
-1. Откройте папку `scripts\` в Проводнике.
-2. Перетащите скачанный `.zip` прошивки прямо на файл **`patch_tulip_dynamic_rom.ps1`**.
-3. Подождите 5–20 секунд, пока скрипт пересчитает SHA-256 и проверит целостность **CRC32**.
+Redmi Note 5 Pro (`whyred`) и Redmi Note 6 Pro (`tulip`) работают на одном процессоре Snapdragon 636, поэтому авторы собирают для них единый архив `bouquet`. Но раздел `cust` у `whyred` равен `832.0 MiB` (`872 415 232` байт), а у `tulip` — **`830.8 MiB` (`871 366 656` байт)**, на `1` МиБ меньше. Во время прошивки библиотека Android `liblp` проверяет служебные файлы `unsparse_super_empty.img` / `super_dummy.img` и останавливает процесс с **`Error 1: Block device cust size is too small`**.
 
-### Способ 2: Команда в PowerShell (Windows)
-Выполните из корня репозитория:
+Скрипт находит размер `whyred` в этих заголовках, заменяет его на точный размер `tulip` и заново рассчитывает контрольные суммы **SHA-256** формата `0PLA`.
+
+---
+
+<a id="need"></a>
+## 📋 Что понадобится
+
+* ПК на Windows `10/11` (никаких доп. программ устанавливать не нужно) либо Linux/macOS с `Python 3.8+`.
+* Скачанный `.zip` архив кастомной прошивки Android `15/16/17`.
+* Свободное место на диске под копию архива (~`1.5–2.5` ГБ).
+
+> [!NOTE]
+> Если прошивка уже адаптирована под `tulip` (содержит `871 366 656` Б или общую группу `6 236 930 048` Б), скрипт честно напишет `No Whyred cust size (872415232) found` и не будет ломать рабочий ZIP.
+
+---
+
+<a id="steps"></a>
+## 🛠 Пошаговая настройка
+
+1. **Способ 1 — Перетаскивание мышкой (самый простой на Windows):** откройте папку `scripts\` в Проводнике, перетащите файл прошивки `.zip` прямо на **`patch_tulip_dynamic_rom.ps1`** и подождите `5–20` секунд. Рядом появится файл `*-tulip-fixed.zip`.
+2. **Способ 2 — Через PowerShell:** выполните команду из корневой папки репозитория (см. ниже).
+3. **Способ 3 — Linux / macOS:** используйте скрипт на Python (`patch_tulip_dynamic_rom.py`).
+4. Перенесите **`*-tulip-fixed.zip`** на карту памяти MicroSD / USB-OTG или прошейте с ПК через **`adb sideload`**, затем выполните шаги `F2FS` из [Установки Recovery](RECOVERY_INSTALLATION.md).
+
+---
+
+<a id="commands"></a>
+## 💻 Команды с объяснением
+
+*Windows PowerShell — создаёт готовую копию `<имя>-tulip-fixed.zip` без изменения исходного файла:*
+
 ```powershell
-# Создаёт исправленную копию <ROM>-tulip-fixed.zip, не трогая исходный архив
 powershell -ExecutionPolicy Bypass -File .\scripts\patch_tulip_dynamic_rom.ps1 -RomZip "C:\ROMs\my-bouquet-rom.zip"
 ```
-* **Что делает:** достаёт только `unsparse_super_empty.img` и `super_dummy.img`, заменяет `872415232` на `871366656`, обновляет хеши SHA-256 заголовка `0PLA`, собирает `*-tulip-fixed.zip` и проверяет целостность.
-* **Безопасный тестовый прогон без создания файла (`-WhatIf`):**
-  ```powershell
-  powershell -ExecutionPolicy Bypass -File .\scripts\patch_tulip_dynamic_rom.ps1 -RomZip "C:\ROMs\my-bouquet-rom.zip" -WhatIf
-  ```
 
-### Способ 3: Linux / macOS (Python)
+*Windows PowerShell — безопасная проверка без записи файлов (`-WhatIf`), чтобы увидеть, нужен ли патч данному архиву:*
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\patch_tulip_dynamic_rom.ps1 -RomZip "C:\ROMs\my-bouquet-rom.zip" -WhatIf
+```
+
+*Linux / macOS (`Python 3.8+`):*
+
 ```bash
 python3 scripts/patch_tulip_dynamic_rom.py "/path/to/my-bouquet-rom.zip"
 ```
 
 ---
 
-## 6. Ожидаемый результат
+<a id="result"></a>
+## 📸 Ожидаемый результат
+
+В консоли появятся строки о замене байтов, пересчёте SHA-256 и проверке целостности потока ZIP:
 
 ```text
 [INFO   ] [unsparse_super_empty.img] Replaced 1 instance(s) of Whyred cust size (872415232 -> 871366656)
@@ -71,28 +103,36 @@ python3 scripts/patch_tulip_dynamic_rom.py "/path/to/my-bouquet-rom.zip"
 [SUCCESS] Output CRC32/stream verification passed: C:\ROMs\my-bouquet-rom-tulip-fixed.zip
 ```
 
-Прошейте `*-tulip-fixed.zip` в OrangeFox/TWRP, переведите **Data** и **Cache** в **F2FS** и выполните **Format Data** (`yes`) до перезагрузки.
+---
+
+<a id="verify"></a>
+## ✅ Как проверить
+
+Вы можете запустить встроенную автоматическую проверку `.NET`-патчера прямо на своём ПК (тестирует реальную обработку тестового ROM ZIP):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\tests\test_powershell_scripts.ps1
+```
+
+Ожидаемый итог: `17 run, 0 failed`.
 
 ---
 
-## 7. Частые ошибки
+<a id="rollback"></a>
+## ↩️ Как безопасно откатить
 
-* ❌ По привычке прошить исходный `.zip` вместо нового `*-tulip-fixed.zip`.
-* ❌ Перезагрузиться сразу после прошивки без перевода `/data` в **F2FS** и `Format Data` (даст бутлуп в рекавери).
-* ❌ Править `.img` в Hex-редакторе без пересчёта SHA-256.
-
----
-
-## 8. Решение проблем
-
-| Сообщение / Ошибка | Причина и решение |
-| :--- | :--- |
-| `No Whyred cust size (872415232) found` | Архив уже рассчитан под `tulip` (`871 366 656`) либо использует другую таблицу — попробуйте прошить оригинал. |
-| `Выполнение сценариев отключено в этой системе` | Обязательно запускайте с флагом `-ExecutionPolicy Bypass`, как в Способе 2. |
-| `File not found` | Берите путь к архиву в кавычки `"..."`, если в папках есть пробелы. |
+Пока вы не начали прошивку в рекавери, смартфон вообще не затрагивается, а исходный `.zip` остаётся нетронутым. Для отмены достаточно удалить `*-tulip-fixed.zip`.
 
 ---
 
-## 9. Откат и восстановление
+<a id="errors"></a>
+## ❓ Частые ошибки
 
-Исходный архив `.zip` на ПК остаётся нетронутым, а сам телефон во время работы патчера не меняется. Для отката достаточно удалить `*-tulip-fixed.zip` или воспользоваться [Инструкцией по бэкапу и откату](BACKUP_AND_RESTORE.md).
+* **По ошибке прошили исходный `.zip`:** всегда проверяйте, чтобы в имени файла перед `.zip` было окончание **`-tulip-fixed`**.
+* **Нажали перезагрузку без перевода в `F2FS`:** патчер убирает `Error 1`, но `Data` и `Cache` всё равно нужно перевести в **F2FS** и сделать `Format Data` (`yes`).
+* **Забыли кавычки в пути с пробелами:** заключайте `"C:\Мои Прошивки\rom.zip"` в двойные кавычки.
+* **Ошибка политики PowerShell (`Execution of scripts is disabled`):** обязательно запускайте с флагом `-ExecutionPolicy Bypass`.
+
+---
+
+⬅️ **Назад:** [Быстрый старт](GETTING_STARTED.md) | [🏠 Главная](../../README.ru.md) | ➡️ **Вперёд:** [Установка Recovery и F2FS](RECOVERY_INSTALLATION.md)

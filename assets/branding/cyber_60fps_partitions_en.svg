@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="100%" height="100%" role="img" aria-label="Retrofit Dynamic Partitions and Tulip Cust Layout">
+  <defs>
+    <style>
+      .flow-line { stroke-dasharray: 6 5; animation: dashMove 1.2s linear infinite; }
+      @keyframes dashMove { to { stroke-dashoffset: -22; } }
+    </style>
+    <radialGradient id="bgRad" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#19103B"/>
+      <stop offset="55%" stop-color="#080B1A"/>
+      <stop offset="100%" stop-color="#03050C"/>
+    </radialGradient>
+    <linearGradient id="cardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#141B34" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#080C1B" stop-opacity="0.98"/>
+    </linearGradient>
+    <pattern id="grid32" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1E293B" stroke-width="0.8" opacity="0.32"/>
+    </pattern>
+    <filter id="neonGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="4.5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="340" rx="16" fill="url(#bgRad)"/>
+  <rect width="1200" height="340" rx="16" fill="url(#grid32)"/>
+  <rect x="2" y="2" width="1196" height="336" rx="15" fill="none" stroke="#4C1D95" stroke-width="1.5"/>
+
+  <text x="36" y="38" fill="#00F0FF" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="700" letter-spacing="1.4">RETROFIT SUPER ARCHITECTURE &amp; TULIP CUST FIX</text>
+
+  <!-- Left: Physical eMMC -->
+  <g transform="translate(36, 60)">
+    <rect width="340" height="248" rx="12" fill="url(#cardGrad)" stroke="#8B5CF6" stroke-width="1.5"/>
+    <text x="16" y="28" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="15" font-weight="700">1. Physical eMMC 5.1 (GPT)</text>
+
+    <rect x="16" y="46" width="308" height="44" rx="8" fill="#131C3D" stroke="#00F0FF"/>
+    <text x="28" y="66" fill="#00F0FF" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="700">system (physical block)</text>
+    <text x="28" y="82" fill="#CBD5E1" font-family="ui-monospace, Consolas, monospace" font-size="11">Primary retrofit super pool member</text>
+
+    <rect x="16" y="100" width="308" height="44" rx="8" fill="#1F1526" stroke="#F59E0B"/>
+    <text x="28" y="120" fill="#F59E0B" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="700">cust (mmcblk0p63) — ERROR 1 SOURCE</text>
+    <text x="28" y="136" fill="#CBD5E1" font-family="ui-monospace, Consolas, monospace" font-size="11">Tulip: 871,366,656 B vs Whyred: 872,415,232 B</text>
+
+    <rect x="16" y="154" width="308" height="36" rx="8" fill="#0D2229" stroke="#10B981"/>
+    <text x="28" y="177" fill="#10B981" font-family="ui-monospace, Consolas, monospace" font-size="12">cache &amp; userdata -&gt; F2FS + fscrypt v2</text>
+
+    <rect x="16" y="198" width="308" height="36" rx="8" fill="#12182F" stroke="#8B5CF6" stroke-opacity="0.7"/>
+    <text x="28" y="221" fill="#CBD5E1" font-family="ui-monospace, Consolas, monospace" font-size="12">EFS / Persist / Modem -&gt; NEVER WIPE</text>
+  </g>
+
+  <!-- Arrow 1->2 -->
+  <path d="M 376 184 L 444 184" stroke="#00F0FF" stroke-width="2.2" fill="none" class="flow-line"/>
+  <circle r="4" fill="#00F0FF" filter="url(#neonGlow)"><animateMotion dur="1.6s" repeatCount="indefinite" path="M 376 184 L 444 184"/></circle>
+
+  <!-- Middle: Liblp Patcher -->
+  <g transform="translate(444, 78)">
+    <rect width="276" height="212" rx="12" fill="url(#cardGrad)" stroke="#00F0FF" stroke-width="1.6" filter="url(#neonGlow)"/>
+    <text x="18" y="30" fill="#00F0FF" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="700">2. LIBLP METADATA PATCH</text>
+    <text x="18" y="56" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="13">unsparse_super_empty.img</text>
+    <text x="18" y="76" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="13">super_dummy.img</text>
+    <rect x="18" y="92" width="240" height="46" rx="8" fill="#050814" stroke="#8B5CF6"/>
+    <text x="28" y="112" fill="#F59E0B" font-family="ui-monospace, Consolas, monospace" font-size="12">0x34000000 (832.0 MiB)</text>
+    <text x="28" y="129" fill="#10B981" font-family="ui-monospace, Consolas, monospace" font-size="12">-&gt; 0x33F00000 (830.8 MiB)</text>
+    <text x="18" y="164" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12">+ SHA-256 LpMetadata Header &amp; Table</text>
+    <text x="18" y="186" fill="#10B981" font-family="ui-monospace, Consolas, monospace" font-size="11">Status: Ready for dm-linear</text>
+  </g>
+
+  <!-- Arrow 2->3 -->
+  <path d="M 720 184 L 788 184" stroke="#8B5CF6" stroke-width="2.2" fill="none" class="flow-line"/>
+  <circle r="4" fill="#8B5CF6" filter="url(#neonGlow)"><animateMotion dur="1.6s" repeatCount="indefinite" path="M 720 184 L 788 184"/></circle>
+
+  <!-- Right: Virtual Super Pool -->
+  <g transform="translate(788, 60)">
+    <rect width="376" height="248" rx="12" fill="url(#cardGrad)" stroke="#10B981" stroke-width="1.5"/>
+    <text x="18" y="28" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="15" font-weight="700">3. qti_dynamic_partitions Pool</text>
+    <text x="18" y="48" fill="#CBD5E1" font-family="ui-monospace, Consolas, monospace" font-size="11">Joined system + cust via dm-linear (~6.2 GB)</text>
+
+    <rect x="18" y="64" width="340" height="32" rx="8" fill="#13223F" stroke="#00F0FF"/>
+    <text x="30" y="85" fill="#F8FAFC" font-family="ui-monospace, Consolas, monospace" font-size="13">/system (logical dynamic)</text>
+
+    <rect x="18" y="104" width="340" height="32" rx="8" fill="#181F44" stroke="#8B5CF6"/>
+    <text x="30" y="125" fill="#F8FAFC" font-family="ui-monospace, Consolas, monospace" font-size="13">/system_ext (logical dynamic)</text>
+
+    <rect x="18" y="144" width="340" height="32" rx="8" fill="#181F44" stroke="#8B5CF6"/>
+    <text x="30" y="165" fill="#F8FAFC" font-family="ui-monospace, Consolas, monospace" font-size="13">/product (logical dynamic)</text>
+
+    <rect x="18" y="184" width="340" height="32" rx="8" fill="#13223F" stroke="#00F0FF"/>
+    <text x="30" y="205" fill="#F8FAFC" font-family="ui-monospace, Consolas, monospace" font-size="13">/vendor &amp; /odm (logical dynamic)</text>
+
+    <text x="18" y="236" fill="#10B981" font-family="ui-monospace, Consolas, monospace" font-size="12">OK: Flashes cleanly with exit status 0</text>
+  </g>
+</svg>
