@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="100%" height="100%" role="img" aria-label="Tulip Flashing Troubleshooting Tree">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 416" width="100%" height="100%" role="img" aria-label="Tulip Flashing Troubleshooting Tree">
   <defs>
     <style>
-      .flow-line { stroke-dasharray: 7 5; animation: dashMove 1.3s linear infinite; }
-      @keyframes dashMove { to { stroke-dashoffset: -24; } }
+      .flow-line { stroke-dasharray: 8 6; animation: dashMove 1.2s linear infinite; }
+      @keyframes dashMove { to { stroke-dashoffset: -28; } }
     </style>
     <radialGradient id="bgRad" cx="50%" cy="45%" r="65%">
       <stop offset="0%" stop-color="#19103B"/>
@@ -10,8 +10,8 @@
       <stop offset="100%" stop-color="#03050C"/>
     </radialGradient>
     <linearGradient id="cardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#141B34" stop-opacity="0.95"/>
-      <stop offset="100%" stop-color="#080C1B" stop-opacity="0.98"/>
+      <stop offset="0%" stop-color="#141B34" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#080C1B" stop-opacity="0.99"/>
     </linearGradient>
     <pattern id="grid32" width="32" height="32" patternUnits="userSpaceOnUse">
       <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1E293B" stroke-width="0.8" opacity="0.32"/>
@@ -22,66 +22,51 @@
     </filter>
   </defs>
 
-  <rect width="1200" height="320" rx="16" fill="url(#bgRad)"/>
-  <rect width="1200" height="320" rx="16" fill="url(#grid32)"/>
-  <rect x="2" y="2" width="1196" height="316" rx="15" fill="none" stroke="#4C1D95" stroke-width="1.5"/>
+  <rect width="960" height="416" rx="16" fill="url(#bgRad)"/>
+  <rect width="960" height="416" rx="16" fill="url(#grid32)"/>
+  <rect x="2" y="2" width="956" height="412" rx="15" fill="none" stroke="#4C1D95" stroke-width="1.6"/>
 
-  <text x="36" y="38" fill="#00F0FF" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="700" letter-spacing="1.4">RECOVERY DIAGNOSTIC MATRIX · ORANGEFOX / TWRP TROUBLESHOOTING</text>
-
-  <!-- Symptom box -->
-  <g transform="translate(36, 106)">
-    <rect width="230" height="120" rx="12" fill="url(#cardGrad)" stroke="#00F0FF" stroke-width="1.6" filter="url(#neonGlow)"/>
-    <text x="18" y="32" fill="#00F0FF" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">SYMPTOM DETECTED</text>
-    <text x="18" y="58" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="15" font-weight="700">Flash or Boot Fails</text>
-    <text x="18" y="84" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12">Match exact error message</text>
-    <text x="18" y="102" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12">to its root cause &amp; fix</text>
-  </g>
-
-  <!-- 3 branches -->
-  <path d="M 266 140 L 348 84" stroke="#F59E0B" stroke-width="2" fill="none" class="flow-line"/>
-  <path d="M 266 166 L 348 166" stroke="#8B5CF6" stroke-width="2" fill="none" class="flow-line"/>
-  <path d="M 266 192 L 348 248" stroke="#10B981" stroke-width="2" fill="none" class="flow-line"/>
-
-  <circle r="3.5" fill="#F59E0B"><animateMotion dur="2s" repeatCount="indefinite" path="M 266 140 L 348 84"/></circle>
-  <circle r="3.5" fill="#8B5CF6"><animateMotion dur="2s" repeatCount="indefinite" path="M 266 166 L 348 166"/></circle>
-  <circle r="3.5" fill="#10B981"><animateMotion dur="2s" repeatCount="indefinite" path="M 266 192 L 348 248"/></circle>
+  <text x="30" y="42" fill="#00F0FF" font-family="ui-monospace, Consolas, monospace" font-size="16" font-weight="700" letter-spacing="1.1">RECOVERY DIAGNOSTIC MATRIX · ORANGEFOX / TWRP TROUBLESHOOTING</text>
 
   <!-- Row 1: Error 1 -->
-  <g transform="translate(348, 52)">
-    <rect width="380" height="66" rx="10" fill="url(#cardGrad)" stroke="#F59E0B" stroke-width="1.4"/>
-    <text x="16" y="26" fill="#F59E0B" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">ERROR 1: cust size is too small</text>
-    <text x="16" y="48" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12">Whyred 832.0 MiB metadata != Tulip 830.8 MiB GPT</text>
+  <g transform="translate(30, 68)">
+    <rect width="416" height="96" rx="12" fill="url(#cardGrad)" stroke="#F59E0B" stroke-width="1.5"/>
+    <text x="20" y="36" fill="#F59E0B" font-family="ui-monospace, Consolas, monospace" font-size="16" font-weight="700">ERROR 1: cust size is too small</text>
+    <text x="20" y="68" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="15">Whyred 832.0 MiB != Tulip 830.8 MiB GPT</text>
   </g>
-  <path d="M 728 85 L 786 85" stroke="#10B981" stroke-width="2" fill="none" class="flow-line"/>
-  <g transform="translate(786, 52)">
-    <rect width="378" height="66" rx="10" fill="url(#cardGrad)" stroke="#10B981" stroke-width="1.4"/>
-    <text x="16" y="26" fill="#10B981" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">FIX: Run patch_tulip_dynamic_rom.ps1</text>
-    <text x="16" y="48" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12">Updates cust to 871,366,656 B + SHA-256</text>
+  <path d="M 446 116 L 514 116" stroke="#10B981" stroke-width="2.5" fill="none" class="flow-line"/>
+  <circle r="4.5" fill="#10B981" filter="url(#neonGlow)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M 446 116 L 514 116"/></circle>
+  <g transform="translate(514, 68)">
+    <rect width="416" height="96" rx="12" fill="url(#cardGrad)" stroke="#10B981" stroke-width="1.5"/>
+    <text x="20" y="36" fill="#10B981" font-family="ui-monospace, Consolas, monospace" font-size="16" font-weight="700">FIX: patch_tulip_dynamic_rom.ps1</text>
+    <text x="20" y="68" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="15">Sets cust = 871,366,656 B + SHA-256</text>
   </g>
 
-  <!-- Row 2: Checksum / Signature -->
-  <g transform="translate(348, 134)">
-    <rect width="380" height="66" rx="10" fill="url(#cardGrad)" stroke="#8B5CF6" stroke-width="1.4"/>
-    <text x="16" y="26" fill="#A855F7" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">INVALID CHECKSUM / R12 SPLASH HANG</text>
-    <text x="16" y="48" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12">0PLA hash mismatch or R12 logo freeze on tulip</text>
+  <!-- Row 2: Checksum / R12 -->
+  <g transform="translate(30, 182)">
+    <rect width="416" height="96" rx="12" fill="url(#cardGrad)" stroke="#8B5CF6" stroke-width="1.5"/>
+    <text x="20" y="36" fill="#A855F7" font-family="ui-monospace, Consolas, monospace" font-size="16" font-weight="700">INVALID CHECKSUM / R12 SPLASH HANG</text>
+    <text x="20" y="68" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="15">Bad 0PLA hash or R12 logo freeze on tulip</text>
   </g>
-  <path d="M 728 167 L 786 167" stroke="#00F0FF" stroke-width="2" fill="none" class="flow-line"/>
-  <g transform="translate(786, 134)">
-    <rect width="378" height="66" rx="10" fill="url(#cardGrad)" stroke="#00F0FF" stroke-width="1.4"/>
-    <text x="16" y="26" fill="#00F0FF" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">FIX: Re-patch cleanly / Use OrangeFox R11.1</text>
-    <text x="16" y="48" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12">Recomputes 0PLA SHA-256; flash via adb sideload</text>
+  <path d="M 446 230 L 514 230" stroke="#00F0FF" stroke-width="2.5" fill="none" class="flow-line"/>
+  <circle r="4.5" fill="#00F0FF" filter="url(#neonGlow)"><animateMotion dur="1.5s" begin="-0.5s" repeatCount="indefinite" path="M 446 230 L 514 230"/></circle>
+  <g transform="translate(514, 182)">
+    <rect width="416" height="96" rx="12" fill="url(#cardGrad)" stroke="#00F0FF" stroke-width="1.5"/>
+    <text x="20" y="36" fill="#00F0FF" font-family="ui-monospace, Consolas, monospace" font-size="16" font-weight="700">FIX: Re-patch / Use OrangeFox R11.1</text>
+    <text x="20" y="68" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="15">Updates 0PLA hashes; flash via adb sideload</text>
   </g>
 
   <!-- Row 3: F2FS Bootloop -->
-  <g transform="translate(348, 216)">
-    <rect width="380" height="66" rx="10" fill="url(#cardGrad)" stroke="#00F0FF" stroke-width="1.4"/>
-    <text x="16" y="26" fill="#00F0FF" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">REBOOTS BACK TO RECOVERY AFTER FLASH</text>
-    <text x="16" y="48" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12">vold fails fscrypt v2 mount on legacy ext4 /data</text>
+  <g transform="translate(30, 296)">
+    <rect width="416" height="96" rx="12" fill="url(#cardGrad)" stroke="#00F0FF" stroke-width="1.5"/>
+    <text x="20" y="36" fill="#00F0FF" font-family="ui-monospace, Consolas, monospace" font-size="16" font-weight="700">REBOOTS BACK TO RECOVERY</text>
+    <text x="20" y="68" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="15">vold fails fscrypt v2 mount on ext4 /data</text>
   </g>
-  <path d="M 728 249 L 786 249" stroke="#10B981" stroke-width="2" fill="none" class="flow-line"/>
-  <g transform="translate(786, 216)">
-    <rect width="378" height="66" rx="10" fill="url(#cardGrad)" stroke="#10B981" stroke-width="1.4"/>
-    <text x="16" y="26" fill="#10B981" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">FIX: Convert Data + Cache -&gt; F2FS + Format</text>
-    <text x="16" y="48" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12">Format Data ('yes') initializes clean A15-17 boot</text>
+  <path d="M 446 344 L 514 344" stroke="#10B981" stroke-width="2.5" fill="none" class="flow-line"/>
+  <circle r="4.5" fill="#10B981" filter="url(#neonGlow)"><animateMotion dur="1.5s" begin="-1.0s" repeatCount="indefinite" path="M 446 344 L 514 344"/></circle>
+  <g transform="translate(514, 296)">
+    <rect width="416" height="96" rx="12" fill="url(#cardGrad)" stroke="#10B981" stroke-width="1.5"/>
+    <text x="20" y="36" fill="#10B981" font-family="ui-monospace, Consolas, monospace" font-size="16" font-weight="700">FIX: Data + Cache -&gt; F2FS + Format</text>
+    <text x="20" y="68" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="15">Format Data ('yes') enables A15-17 boot</text>
   </g>
 </svg>

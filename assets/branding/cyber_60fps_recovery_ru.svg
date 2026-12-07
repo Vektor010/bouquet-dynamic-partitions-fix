@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="100%" height="100%" role="img" aria-label="Матрица диагностики и устранения ошибок на Redmi Note 6 Pro">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 416" width="100%" height="100%" role="img" aria-label="Матрица диагностики и устранения ошибок на Redmi Note 6 Pro">
   <defs>
     <style>
-      .flow-line { stroke-dasharray: 7 5; animation: dashMove 1.3s linear infinite; }
-      @keyframes dashMove { to { stroke-dashoffset: -24; } }
+      .flow-line { stroke-dasharray: 8 6; animation: dashMove 1.2s linear infinite; }
+      @keyframes dashMove { to { stroke-dashoffset: -28; } }
     </style>
     <radialGradient id="bgRad" cx="50%" cy="45%" r="65%">
       <stop offset="0%" stop-color="#19103B"/>
@@ -10,8 +10,8 @@
       <stop offset="100%" stop-color="#03050C"/>
     </radialGradient>
     <linearGradient id="cardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#141B34" stop-opacity="0.95"/>
-      <stop offset="100%" stop-color="#080C1B" stop-opacity="0.98"/>
+      <stop offset="0%" stop-color="#141B34" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#080C1B" stop-opacity="0.99"/>
     </linearGradient>
     <pattern id="grid32" width="32" height="32" patternUnits="userSpaceOnUse">
       <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1E293B" stroke-width="0.8" opacity="0.32"/>
@@ -22,61 +22,51 @@
     </filter>
   </defs>
 
-  <rect width="1200" height="320" rx="16" fill="url(#bgRad)"/>
-  <rect width="1200" height="320" rx="16" fill="url(#grid32)"/>
-  <rect x="2" y="2" width="1196" height="316" rx="15" fill="none" stroke="#4C1D95" stroke-width="1.5"/>
+  <rect width="960" height="416" rx="16" fill="url(#bgRad)"/>
+  <rect width="960" height="416" rx="16" fill="url(#grid32)"/>
+  <rect x="2" y="2" width="956" height="412" rx="15" fill="none" stroke="#4C1D95" stroke-width="1.6"/>
 
-  <text x="36" y="38" fill="#00F0FF" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="700" letter-spacing="1.4">ДИАГНОСТИКА СБОЕВ В RECOVERY · ORANGEFOX / TWRP</text>
+  <text x="30" y="42" fill="#00F0FF" font-family="ui-monospace, Consolas, monospace" font-size="16" font-weight="700" letter-spacing="1.0">ДИАГНОСТИКА СБОЕВ В RECOVERY · ORANGEFOX / TWRP</text>
 
-  <g transform="translate(36, 106)">
-    <rect width="230" height="120" rx="12" fill="url(#cardGrad)" stroke="#00F0FF" stroke-width="1.6" filter="url(#neonGlow)"/>
-    <text x="18" y="32" fill="#00F0FF" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">СИМПТОМ СБОЯ</text>
-    <text x="18" y="58" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="15" font-weight="700">Прошивка не идёт</text>
-    <text x="18" y="84" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12">Сопоставьте ошибку в логе</text>
-    <text x="18" y="102" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12">с её точным решением</text>
+  <!-- Ряд 1: Error 1 -->
+  <g transform="translate(30, 68)">
+    <rect width="416" height="96" rx="12" fill="url(#cardGrad)" stroke="#F59E0B" stroke-width="1.5"/>
+    <text x="20" y="36" fill="#F59E0B" font-family="ui-monospace, Consolas, monospace" font-size="16" font-weight="700">ERROR 1: cust size is too small</text>
+    <text x="20" y="68" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="15">Whyred 832.0 MiB != Tulip 830.8 MiB GPT</text>
+  </g>
+  <path d="M 446 116 L 514 116" stroke="#10B981" stroke-width="2.5" fill="none" class="flow-line"/>
+  <circle r="4.5" fill="#10B981" filter="url(#neonGlow)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M 446 116 L 514 116"/></circle>
+  <g transform="translate(514, 68)">
+    <rect width="416" height="96" rx="12" fill="url(#cardGrad)" stroke="#10B981" stroke-width="1.5"/>
+    <text x="20" y="36" fill="#10B981" font-family="ui-monospace, Consolas, monospace" font-size="16" font-weight="700">РЕШЕНИЕ: patch_tulip_dynamic_rom</text>
+    <text x="20" y="68" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="15">Меняет cust на 871 366 656 Б + SHA-256</text>
   </g>
 
-  <path d="M 266 140 L 348 84" stroke="#F59E0B" stroke-width="2" fill="none" class="flow-line"/>
-  <path d="M 266 166 L 348 166" stroke="#8B5CF6" stroke-width="2" fill="none" class="flow-line"/>
-  <path d="M 266 192 L 348 248" stroke="#10B981" stroke-width="2" fill="none" class="flow-line"/>
-
-  <circle r="3.5" fill="#F59E0B"><animateMotion dur="2s" repeatCount="indefinite" path="M 266 140 L 348 84"/></circle>
-  <circle r="3.5" fill="#8B5CF6"><animateMotion dur="2s" repeatCount="indefinite" path="M 266 166 L 348 166"/></circle>
-  <circle r="3.5" fill="#10B981"><animateMotion dur="2s" repeatCount="indefinite" path="M 266 192 L 348 248"/></circle>
-
-  <g transform="translate(348, 52)">
-    <rect width="380" height="66" rx="10" fill="url(#cardGrad)" stroke="#F59E0B" stroke-width="1.4"/>
-    <text x="16" y="26" fill="#F59E0B" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">ERROR 1: cust size is too small</text>
-    <text x="16" y="48" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12">Метаданные Whyred 832.0 МБ != GPT Tulip 830.8 МБ</text>
+  <!-- Ряд 2: Checksum / R12 -->
+  <g transform="translate(30, 182)">
+    <rect width="416" height="96" rx="12" fill="url(#cardGrad)" stroke="#8B5CF6" stroke-width="1.5"/>
+    <text x="20" y="36" fill="#A855F7" font-family="ui-monospace, Consolas, monospace" font-size="16" font-weight="700">INVALID CHECKSUM / ЗАВИСАНИЕ R12</text>
+    <text x="20" y="68" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="15">Битый хеш 0PLA или зависание заставки R12</text>
   </g>
-  <path d="M 728 85 L 786 85" stroke="#10B981" stroke-width="2" fill="none" class="flow-line"/>
-  <g transform="translate(786, 52)">
-    <rect width="378" height="66" rx="10" fill="url(#cardGrad)" stroke="#10B981" stroke-width="1.4"/>
-    <text x="16" y="26" fill="#10B981" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">РЕШЕНИЕ: patch_tulip_dynamic_rom.ps1</text>
-    <text x="16" y="48" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12">Меняет cust на 871 366 656 Б + SHA-256</text>
+  <path d="M 446 230 L 514 230" stroke="#00F0FF" stroke-width="2.5" fill="none" class="flow-line"/>
+  <circle r="4.5" fill="#00F0FF" filter="url(#neonGlow)"><animateMotion dur="1.5s" begin="-0.5s" repeatCount="indefinite" path="M 446 230 L 514 230"/></circle>
+  <g transform="translate(514, 182)">
+    <rect width="416" height="96" rx="12" fill="url(#cardGrad)" stroke="#00F0FF" stroke-width="1.5"/>
+    <text x="20" y="36" fill="#00F0FF" font-family="ui-monospace, Consolas, monospace" font-size="16" font-weight="700">РЕШЕНИЕ: Автопатчер / OrangeFox R11.1</text>
+    <text x="20" y="68" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="15">Пересчёт SHA-256 и прошивка по adb sideload</text>
   </g>
 
-  <g transform="translate(348, 134)">
-    <rect width="380" height="66" rx="10" fill="url(#cardGrad)" stroke="#8B5CF6" stroke-width="1.4"/>
-    <text x="16" y="26" fill="#A855F7" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">INVALID CHECKSUM / ЗАВИСАНИЕ R12</text>
-    <text x="16" y="48" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12">Неверный хеш 0PLA или зависание заставки R12</text>
+  <!-- Ряд 3: F2FS Бутлуп -->
+  <g transform="translate(30, 296)">
+    <rect width="416" height="96" rx="12" fill="url(#cardGrad)" stroke="#00F0FF" stroke-width="1.5"/>
+    <text x="20" y="36" fill="#00F0FF" font-family="ui-monospace, Consolas, monospace" font-size="16" font-weight="700">ВЫБРАСЫВАЕТ ОБРАТНО В RECOVERY</text>
+    <text x="20" y="68" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="15">vold не монтирует ext4 /data под fscrypt v2</text>
   </g>
-  <path d="M 728 167 L 786 167" stroke="#00F0FF" stroke-width="2" fill="none" class="flow-line"/>
-  <g transform="translate(786, 134)">
-    <rect width="378" height="66" rx="10" fill="url(#cardGrad)" stroke="#00F0FF" stroke-width="1.4"/>
-    <text x="16" y="26" fill="#00F0FF" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">РЕШЕНИЕ: Автопатчер / OrangeFox R11.1</text>
-    <text x="16" y="48" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12">Пересчёт SHA-256 и установка через adb sideload</text>
-  </g>
-
-  <g transform="translate(348, 216)">
-    <rect width="380" height="66" rx="10" fill="url(#cardGrad)" stroke="#00F0FF" stroke-width="1.4"/>
-    <text x="16" y="26" fill="#00F0FF" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">ПЕРЕЗАГРУЗКА ОБРАТНО В RECOVERY</text>
-    <text x="16" y="48" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12">vold падает на fscrypt v2 из-за старого ext4 /data</text>
-  </g>
-  <path d="M 728 249 L 786 249" stroke="#10B981" stroke-width="2" fill="none" class="flow-line"/>
-  <g transform="translate(786, 216)">
-    <rect width="378" height="66" rx="10" fill="url(#cardGrad)" stroke="#10B981" stroke-width="1.4"/>
-    <text x="16" y="26" fill="#10B981" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">РЕШЕНИЕ: Data + Cache -&gt; F2FS + Format Data</text>
-    <text x="16" y="48" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12">Format Data («yes») открывает чистый запуск</text>
+  <path d="M 446 344 L 514 344" stroke="#10B981" stroke-width="2.5" fill="none" class="flow-line"/>
+  <circle r="4.5" fill="#10B981" filter="url(#neonGlow)"><animateMotion dur="1.5s" begin="-1.0s" repeatCount="indefinite" path="M 446 344 L 514 344"/></circle>
+  <g transform="translate(514, 296)">
+    <rect width="416" height="96" rx="12" fill="url(#cardGrad)" stroke="#10B981" stroke-width="1.5"/>
+    <text x="20" y="36" fill="#10B981" font-family="ui-monospace, Consolas, monospace" font-size="16" font-weight="700">РЕШЕНИЕ: Data и Cache -&gt; F2FS + Format</text>
+    <text x="20" y="68" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="15">Format Data («yes») открывает запуск Android</text>
   </g>
 </svg>
