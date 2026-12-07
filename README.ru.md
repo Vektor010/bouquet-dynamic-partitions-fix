@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/branding/cyber_60fps_tulip_banner.svg" alt="Redmi Note 6 Pro (tulip) Dynamic Partitions Fix — Фирменный баннер Dark Cyber-Obsidian" width="100%"/>
+<img src="assets/branding/cyber_60fps_bouquet_banner_ru.svg" alt="Bouquet Dynamic Partitions Fix — Redmi Note 6 Pro (tulip) и Redmi Note 5 Pro (whyred)" width="100%"/>
 
 # Bouquet Dynamic Partitions Fix — Redmi Note 6 Pro (`tulip`) и Redmi Note 5 Pro (`whyred`)
 
