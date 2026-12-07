@@ -56,6 +56,9 @@ The script updates only `whyred`'s `cust` limit inside those tiny `liblp` metada
 > [!NOTE]
 > If a ROM already supports `tulip` (`871,366,656` B or `6,236,930,048` B dynamic threshold), the script warns `No Whyred cust size (872415232) found` and does not corrupt anything.
 
+> [!WARNING]
+> **Redmi Note 5 Pro (`whyred`) owners:** Do **NOT** use this patcher for `whyred` hardware! `whyred` already owns `872,415,232` bytes (`832.0 MiB`) `cust` and does not suffer from `tulip` `Error 1` (untested on physical `whyred`). Flash unified `bouquet` ROMs directly instead.
+
 ---
 
 <a id="steps"></a>

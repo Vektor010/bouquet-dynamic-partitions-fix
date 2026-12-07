@@ -52,15 +52,22 @@ Because **Redmi Note 6 Pro (`tulip`)** and **Redmi Note 5 Pro (`whyred`)** share
 
 If the build leaves `whyred`'s `872,415,232` bytes in `unsparse_super_empty.img` / `super_dummy.img`, flashing on `tulip` fails with `Error 1`. Even when a build already fits `6,236,930,048`-byte dynamic limits (`Infinity-X v4.3`), `F2FS` on `/data` & `/cache` stays mandatory for `fscrypt v2` ROMs.
 
-### ROM Compatibility Matrix
+### ROM & Script Compatibility Matrix (`Tested` vs `Partially Tested` vs `Untested`)
 
-| Custom ROM | Android | Kernel Tested | Verification Status on `tulip` | Patch Needed? | F2FS Needed? |
+| Target / Build | Android | Kernel Tested | Status Tier | Patch Needed? | F2FS Needed? |
 | :--- | :---: | :--- | :--- | :---: | :---: |
-| **VoltageOS `6.0` (`v4`, `v7`, `v11`)** | `17` | `4.19` (`SanKernel 1.2.1` & `SouthWest-NG`) | ✅ **Hardware-Verified** (`4/64 GB` runtime, UI, thermal, IR audit) | Check if unified `bouquet` | **Yes** |
-| **Project Infinity-X `v4.2`** | `17` | `4.19` (`SouthWest-NG`) | ✅ **Hardware-Verified** (full partition, `F2FS`, UI & ZRAM report) | Yes (if `872415232` `cust`) | **Yes** |
-| **Project Infinity-X `v4.3` (Dec 7 Vanilla)** | `17` | `4.19.325` (`SouthWest-NG 0.23.0`) | ✅ **Hardware-Verified** (`1.0x`/`0.5x` UI, 7-app RAM, `60s` thermal, camera) | No (`6,236,930,048` B fits) | **Yes** |
-| **Other `bouquet`/`whyred` Retrofit ROMs** (`EvolutionX`, `LineageOS`, `crDroid`) | `15–17` | `4.19` | ⚠️ **Pattern-Compatible Only** *(not hardware-tested in this repo)* | If `Error 1` occurs | **Yes** (`fscrypt v2`) |
-| **Legacy Non-Dynamic ROMs** (`MIUI` / AOSP `9–13`) | `9–13` | `4.4` | ⚠️ **Legacy Non-Dynamic** | No | `ext4` supported |
+| **VoltageOS `6.0` (`v4`, `v7`, `v11`) on `tulip`** | `17` | `4.19` (`SanKernel 1.2.1` & `SouthWest-NG`) | ✅ **Tested (Hardware-Verified)** (`4/64 GB` logs, UI, thermal, IR audit) | Check if unified `bouquet` | **Yes** |
+| **Project Infinity-X `v4.2` on `tulip`** | `17` | `4.19` (`SouthWest-NG`) | ✅ **Tested (Hardware-Verified)** (full partition, `F2FS`, UI & ZRAM report) | Yes (if `872415232` `cust`) | **Yes** |
+| **Project Infinity-X `v4.3` (Dec 7 Vanilla) on `tulip`** | `17` | `4.19.325` (`SouthWest-NG 0.23.0`) | ✅ **Tested (Hardware-Verified)** (`1.0x`/`0.5x` UI, 7-app RAM, `60s` thermal, camera) | No (`6,236,930,048` B fits) | **Yes** |
+| **Other `bouquet`/`whyred` Retrofit ROMs (`tulip`)** (`EvolutionX`, `LineageOS`, `crDroid`) | `15–17` | `4.19` | 🟡 **Partially Tested (Pattern-Compatible Only)** *(not benchmarked on hardware here)* | If `Error 1` occurs | **Yes** (`fscrypt v2`) |
+| **Redmi Note 5 Pro (`whyred`) Stock/ROMs** | `15–17` | `4.19` | ⚪ **Untested on Physical `whyred` Here** *(do NOT run `tulip` Error 1 shrinker or `tulip-post-rom-fix-patch.zip` on `whyred`)* | **No** (`832.0 MiB` native) | **ROM-dependent** |
+| **Legacy Non-Dynamic ROMs** (`MIUI` / AOSP `9–13`) | `9–13` | `4.4` | 🟡 **Legacy Non-Dynamic** | No | `ext4` supported |
+
+> [!IMPORTANT]
+> **DO NOT CONFUSE `tulip` TOOLS WITH `whyred` SUPPORT:**
+> * **`patch_tulip_dynamic_rom.*`:** Only for **`tulip`** when flashing `bouquet`/`whyred` ZIPs. `whyred` does not hit `tulip`'s `Error 1`.
+> * **`tulip-post-rom-fix-patch.zip` & `clean_whyred_bloat.sh`:** Strip `whyred` overlays & `whyred` camera libraries for `tulip` ports — **never flash/run on `whyred`**.
+> * **`tulip_diag.ps1`:** Rejects non-`tulip` devices in Fastboot by default (`ExpectedProduct = "tulip"`).
 
 > [!CAUTION]
 > **NEVER FLASH OTHER MODELS ON `tulip`:**

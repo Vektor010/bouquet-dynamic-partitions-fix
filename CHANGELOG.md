@@ -4,6 +4,16 @@ All notable technical updates to this toolkit are documented in this file.
 
 ---
 
+## [2.4.1] - 2026-12-07
+
+### Added & Verified
+* **Dual-Device SEO & `Tulip` / `Whyred` / `Bouquet` Audit:**
+  * Added clear, dedicated sections for **Xiaomi Redmi Note 6 Pro (`tulip` — `Tested`)**, **Xiaomi Redmi Note 5 Pro (`whyred` — `Untested` boundaries)**, and **Unified `bouquet` (`SDM636` shared architecture)** in [`README.md`](README.md), [`README.ru.md`](README.ru.md), [`docs/en/DEVICE_COMPATIBILITY.md`](docs/en/DEVICE_COMPATIBILITY.md), [`docs/ru/DEVICE_COMPATIBILITY.md`](docs/ru/DEVICE_COMPATIBILITY.md), [`docs/en/AUTOMATIC_PATCH_GUIDE.md`](docs/en/AUTOMATIC_PATCH_GUIDE.md), and [`docs/ru/AUTOMATIC_PATCH_GUIDE.md`](docs/ru/AUTOMATIC_PATCH_GUIDE.md).
+  * Updated GitHub description and 20 indexed Topics to include `whyred`, `redmi-note-5-pro`, `bouquet`, and `dynamic-partitions-fix` alongside `tulip` and `redmi-note-6-pro`.
+  * Explicitly marked `whyred` compatibility boundaries (`patch_tulip_dynamic_rom.*`, `tulip-post-rom-fix-patch.zip`, `clean_whyred_bloat.sh`, and `tulip_diag.ps1` must NOT be applied to `whyred` hardware).
+
+---
+
 ## [2.4.0] - 2026-12-07
 
 ### Added & Changed

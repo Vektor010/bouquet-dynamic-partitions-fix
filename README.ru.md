@@ -2,14 +2,14 @@
 
 <img src="assets/branding/cyber_60fps_tulip_banner.svg" alt="Redmi Note 6 Pro (tulip) Dynamic Partitions Fix — Фирменный баннер Dark Cyber-Obsidian" width="100%"/>
 
-# Redmi Note 6 Pro (`tulip`) Dynamic Partitions Fix
+# Redmi Note 6 Pro (`tulip`) и Redmi Note 5 Pro (`whyred` / `bouquet`) — Dynamic Partitions Fix
 
-**Автоматический патчер ошибки `Error 1` (нехватка `cust`), устранение бутлупа F2FS и полный набор инструментов для Android 15–17 на Xiaomi Redmi Note 6 Pro (`SDM636`).**
+**Автоматический патчер ошибки `Error 1` (размер `cust`), исправление бутлупа F2FS и проверенный набор для `bouquet` `SDM636` Android 15–17 на Xiaomi Redmi Note 6 Pro (`tulip`) — с чёткими границами совместимости для Redmi Note 5 Pro (`whyred`).**
 
-[![Релиз](https://img.shields.io/badge/Релиз-v2.4.0-10B981?style=flat-square&logo=github&logoColor=050814)](CHANGELOG.md)
-[![Устройство](https://img.shields.io/badge/Устройство-Redmi_Note_6_Pro_(tulip)-00F0FF?style=flat-square&logo=xiaomi&logoColor=050814)](#overview)
-[![Android](https://img.shields.io/badge/Android-15_%7C_16_%7C_17-8B5CF6?style=flat-square&logo=android&logoColor=050814)](#overview)
-[![Лицензия](https://img.shields.io/badge/Лицензия-MIT-F59E0B?style=flat-square)](LICENSE)
+[![Релиз](https://img.shields.io/badge/Релиз-v2.4.1-10B981?style=flat-square&logo=github&logoColor=050814)](CHANGELOG.md)
+[![Tulip](https://img.shields.io/badge/Проверено-Redmi_Note_6_Pro_(tulip)-10B981?style=flat-square&logo=xiaomi&logoColor=050814)](#tulip-section)
+[![Whyred](https://img.shields.io/badge/Не_тестировалось-Redmi_Note_5_Pro_(whyred)-F59E0B?style=flat-square&logo=xiaomi&logoColor=050814)](#whyred-section)
+[![Bouquet](https://img.shields.io/badge/Платформа-Bouquet_SDM636_(A15--17)-8B5CF6?style=flat-square&logo=android&logoColor=050814)](#bouquet-section)
 
 [![English](https://img.shields.io/badge/Language-English-00F0FF.svg?style=flat-square)](README.md)
 [![Русский](https://img.shields.io/badge/Язык-Русский-8B5CF6.svg?style=flat-square)](README.ru.md)
@@ -26,12 +26,15 @@
 ## 📑 Содержание
 
 - [1. В чём суть и зачем это нужно](#overview)
-- [2. Быстрый старт для новичка](#quick-start)
-- [3. Навигация по руководствам](#guides)
-- [4. Как всё устроено под капотом (60fps SVG)](#architecture)
-- [5. Решение ошибок, Recovery и откат](#troubleshooting)
-- [6. Ядра, портирование и отчёты разработчикам](#developers)
-- [7. Структура проекта и GitHub-теги](#topics)
+- [2. Xiaomi Redmi Note 6 Pro (`tulip`) — проверенная основная цель](#tulip-section)
+- [3. Xiaomi Redmi Note 5 Pro (`whyred`) — совместимость и ограничения](#whyred-section)
+- [4. Единая архитектура `bouquet` (`tulip` + `whyred` / `SDM636`)](#bouquet-section)
+- [5. Быстрый старт для новичка](#quick-start)
+- [6. Навигация по руководствам](#guides)
+- [7. Как всё устроено под капотом (60fps SVG)](#architecture)
+- [8. Решение ошибок, Recovery и откат](#troubleshooting)
+- [9. Ядра, портирование и отчёты разработчикам](#developers)
+- [10. Структура проекта и GitHub-теги](#topics)
 
 ---
 
@@ -45,14 +48,54 @@
 2. **Бутлуп в рекавери (`Redmi Note 6 Pro F2FS Bootloop`):**  
    Современные прошивки на ядре Linux `4.19` используют шифрование **`fscrypt v2`** поверх файловой системы **`F2FS`**. Если раздел `/data` остался в старой `ext4` (например, после MIUI или Android 10–13), системный сервис `vold` падает при запуске и возвращает смартфон обратно в Recovery.
 
-### Совместимость устройства и версий Android
+### Совместимость устройств и версий Android (строго по доказательствам)
 
-| Категория | Подтверждённый статус | Точные параметры |
+| Категория | Статус проверки | Точные границы |
 | :--- | :--- | :--- |
-| **Целевое устройство** | **Поддерживается** | Xiaomi **Redmi Note 6 Pro** (`tulip`, `twolip`), **Snapdragon 636 (`SDM636`)**, Adreno 509, `3/4/6` ГБ ОЗУ, `32/64` ГБ eMMC 5.1, схема `A-only`, защита `ARB 4` |
-| **Проверено на живом Android 17** | **Аппаратно подтверждено** | **VoltageOS 6.0** (`v4`, `v7`, `v11`) • **Project Infinity-X** (`v4.2`, `v4.3` от 7 дек., Vanilla) на физическом `tulip` (`SanKernel 1.2.1` и `SouthWest-NG 0.23.0`) |
-| **Совместимые ROM (`15 / 16 / 17`)** | **Поддерживаются патчером** | Любые архивы `bouquet` / `whyred` с Retrofit Dynamic Partitions, содержащие `872 415 232` байт `cust` в `unsparse_super_empty.img` / `super_dummy.img` |
-| **Несовместимые модели** | **Не использовать** | `lavender`, `violet`, `ugglite`/`ugg`, смартфоны на MediaTek или с заводским разделом `super` |
+| **Xiaomi Redmi Note 6 Pro (`tulip` / `twolip`)** | ✅ **Tested (проверено на устройстве)** | `SDM636`, Adreno `509`, `A-only`, `ARB 4`, `cust` = `871 366 656` Б (`830.8 MiB`). Проверено на физическом аппарате `4/64` ГБ со сборками **VoltageOS `6.0` (`v4/v7/v11`)** и **Project Infinity-X (`v4.2 / v4.3`)** |
+| **Xiaomi Redmi Note 5 Pro (`whyred`)** | ⚪ **Untested (на живом `whyred` не проверялось)** | `SDM636`, `A-only`, `ARB 4`, `cust` = `872 415 232` Б (`832.0 MiB`). На `whyred` **нет** ошибки `Error 1` от `tulip`; **НЕ запускайте `tulip`-патчер и `tulip`-патчи на `whyred`** |
+| **Общие сборки `bouquet` (`Android 15–17`)** | 🟡 **Partially Tested (совместимы по паттерну)** | Патчер `Error 1` исправляет любой `whyred`/`bouquet` `unsparse_super_empty.img` с `cust = 872 415 232` Б; работа самой системы на железе подтверждена **только на `tulip`** |
+| **Несовместимые модели** | ❌ **Не использовать** | Redmi Note `7` (`lavender`), Redmi Note `7` Pro (`violet`), `ugglite`/`ugg`, MediaTek, устройства с заводским разделом `super` |
+
+---
+
+<a id="tulip-section"></a>
+## 📱 Xiaomi Redmi Note 6 Pro (`tulip`) — проверенная основная цель
+
+Репозиторий изначально разработан и протестирован на физическом **Xiaomi Redmi Note 6 Pro (`tulip` / `twolip`)**:
+* **Причина `Error 1` на `tulip`:** физический раздел `cust` (`/dev/block/mmcblk0p63`) равен **`871 366 656` байт (`0x33F00000`, `830.8 MiB`)**, из-за чего установка общих сборок `whyred`/`bouquet` (`872 415 232` Б) обрывается на `update_dynamic_partitions`.
+* **Проверенные инструменты для `tulip`:**
+  * ✅ [`scripts/patch_tulip_dynamic_rom.ps1`](scripts/patch_tulip_dynamic_rom.ps1) / [`.py`](scripts/patch_tulip_dynamic_rom.py) (`Tested`: `17 run, 0 failed` в наборе PowerShell + реальная установка на устройстве)
+  * ✅ Перевод `Data` и `Cache` в **F2FS** + `Format Data (yes)` в **OrangeFox `R11.1`**
+  * ✅ [`patches/tulip-a17-v11-fixes/`](patches/tulip-a17-v11-fixes/README.md) (ИК-порт `/dev/spidev7.1`, `init.uclamp.tulip.rc`) и [`tulip-post-rom-fix-patch.zip`](tulip-post-rom-fix-patch.zip) (`v2.2.0`)
+  * ✅ [`scripts/tulip_diag.ps1`](scripts/tulip_diag.ps1) (`$ExpectedProduct = "tulip"`), [`scripts/tulip_regression_suite.ps1`](scripts/tulip_regression_suite.ps1), [`scripts/optimize_android17.ps1`](scripts/optimize_android17.ps1)
+
+---
+
+<a id="whyred-section"></a>
+## ⚠️ Xiaomi Redmi Note 5 Pro (`whyred`) — совместимость и ограничения
+
+Владельцы **Xiaomi Redmi Note 5 Pro (`whyred`)** нередко попадают сюда в поиске прошивок **`bouquet` (`Android 15–17`)**, **Retrofit Dynamic Partitions** и решения **F2FS-бутлупа в рекавери**. Чтобы исключить ошибки, **подчеркиваем: реальные тесты на физическом `whyred` в проекте НЕ проводились** — ниже честный аудит кода и скриптов:
+
+| Компонент проекта | Статус для `whyred` | Инженерная оценка (по аудиту кода) |
+| :--- | :---: | :--- |
+| **`patch_tulip_dynamic_rom.ps1` / `.py`** | ⛔ **Не применять на `whyred`** | У `whyred` раздел `cust` уже равен `872 415 232` Б (`832.0 MiB`) — ошибка `Error 1` там не возникает, а патч лишь зря уменьшит метаданные `cust` на `1` МиБ |
+| **`tulip-post-rom-fix-patch.zip` (`v2.2.0`)** | ❌ **Не прошивать на `whyred`** | Его скрипт [`update-binary`](patch_src/META-INF/com/google/android/update-binary) целенаправленно удаляет оверлеи `whyred` (`*__voltage_whyred*`), мешающие при портировании на `tulip` |
+| **`clean_whyred_bloat.sh`** | ❌ **Не запускать на `whyred`** | Удаляет библиотеки камер `lib*_whyred_*.so` (инструмент очистки только при порте на `tulip`) |
+| **`tulip_diag.ps1` и `kernels/` (`SanKernel` `tulip`)** | ❌ **Несовместимо / `Untested`** | `tulip_diag.ps1` требует в Fastboot строго `ExpectedProduct = "tulip"`; образы ядра собраны под экран и камеры `tulip` |
+| **Драйверы Windows (`drivers/install_drivers.cmd`)** | 🟡 **Partially Tested (эквивалент железа)** | Подписанные драйверы Xiaomi + Google WinUSB подходят для `SDM636`, но на физическом `whyred` здесь не проверялись |
+| **Гайды по F2FS и `fscrypt v2`** | 🟡 **Теоретически применимо (`Untested`)** | Оба аппарата на `SDM636` + Linux `4.19` используют общую логику `vold`, **но на `whyred` необходимо ставить `recovery.img` строго для `whyred`** |
+| **`optimize_android17.ps1` / `restore_android17.ps1`** | ⚪ **Untested на `whyred`** | Опирается на общие узлы `zram0`/`mmcblk0`/`schedutil`, но на живом `whyred` не проверялся |
+
+---
+
+<a id="bouquet-section"></a>
+## 🔗 Единая архитектура `bouquet` (`tulip` + `whyred` / `SDM636`)
+
+Единые деревья **`bouquet`** собирают Android `15–17` сразу для обеих моделей Snapdragon `636` (`whyred` + `tulip`) на общей схеме **Retrofit Dynamic Partitions** (`qti_dynamic_partitions` из `system` + `cust`):
+
+* **Общая часть (`bouquet`):** платформа `SDM636`, Adreno `509`, схема разделов `A-only`, защита от отката `ARB 4`, память `eMMC 5.1` (`mmcblk0`), требование `F2FS` + `fscrypt v2` на `/data` и `/cache`.
+* **Точка расхождения (`1` МиБ разницы в `cust`):** если `bouquet`-архив хранит в `unsparse_super_empty.img` / `super_dummy.img` эталон `whyred` (`872 415 232` Б), на `whyred` он прошивается штатно, а на `tulip` падает с **`Error 1`**, пока архив не пройдёт патч под `871 366 656` Б. Аналогично общие `.rc`-файлы с условием `ro.boot.bouquet_device=whyred` отключают ИК-порт на `tulip` (исправлено в [`patches/tulip-a17-v11-fixes/`](patches/tulip-a17-v11-fixes/README.md), проверено на `tulip`, не тестировалось на `whyred`).
 
 ### Что проект исправляет и чего он НЕ делает
 
@@ -199,7 +242,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\restore_android17.ps1
 
 Подробное дерево файлов проекта представлено в [README.md](README.md#topics).
 
-**Ключевые GitHub Topics:** `tulip`, `redmi-note-6-pro`, `xiaomi`, `android`, `custom-rom`, `dynamic-partitions`, `retrofit-dynamic-partitions`, `f2fs`, `twrp`, `orangefox`, `error-1`, `update-dynamic-partitions`, `bootloop-fix`, `snapdragon-636`, `fastboot`, `adb`, `recovery`, `android-15`, `android-16`, `android-17`.
+**Ключевые GitHub Topics:** `tulip`, `redmi-note-6-pro`, `whyred`, `redmi-note-5-pro`, `bouquet`, `dynamic-partitions-fix`, `xiaomi`, `custom-rom`, `dynamic-partitions`, `retrofit-dynamic-partitions`, `f2fs`, `twrp`, `orangefox`, `error-1`, `update-dynamic-partitions`, `bootloop-fix`, `snapdragon-636`, `android-15`, `android-16`, `android-17`.
 
 ---
 
