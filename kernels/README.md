@@ -70,3 +70,17 @@ All metrics below were measured directly on a physical **Redmi Note 6 Pro (`tuli
 | **Root (`BakaSU + SUSFS`)** | No | ✅ Yes | ❌ No (`-noroot`) |
 
 - **Recommendation:** Use **`2.2 GHz Perf-noroot`** ([`boot-sankernel-1.2.1-perf-noroot-2.2GHz-voltage-v7.img`](boot-sankernel-1.2.1-perf-noroot-2.2GHz-voltage-v7.img) for VoltageOS 6.0, or select `overclock.cpu=1` `2.2 GHz` inside the universal AROMA ZIP [`SanKernel-sdm660-4.19-tulip-1.2.1-log-aroma.zip`](SanKernel-sdm660-4.19-tulip-1.2.1-log-aroma.zip)) for daily smoothness without excessive `2.45 GHz` battery draw, and ensure `/vendor/etc/thermal-engine.conf` is populated.
+
+---
+
+## 🔍 `SouthWest-NG-0.23.0` (Dec 6, 2026) `IKCONFIG` & Behavior Audit (`A17`)
+
+Extracted directly from the `Infinity X v4.3 (07/12)` `boot.img` (`6,040` kernel `.config` lines) and verified on physical `tulip`:
+
+| Feature / Flag | Verified Value | Practical Impact |
+|---|---|---|
+| **Compiler & LTO** | `Clang 22.0.2` (`+pgo +bolt +lto +mlgo`), `CONFIG_THINLTO=y`, `CC_OPTIMIZE_FOR_PERFORMANCE=y`, `PREEMPT=y` | Fast codegen, smooth `ShadeOverAperture` (**`14.36%`** jank vs `69.32%` on `SanKernel 1.2.1`). |
+| **`uclamp` & `PSI`** | `CONFIG_UCLAMP_TASK=y`, `CONFIG_UCLAMP_TASK_GROUP=y` (`20` buckets), `CONFIG_PSI=y` | Kernel supports `uclamp` + PSI (`lmkd` had **`0`** kills across 7 apps); ROM must tune `init.uclamp.rc` + `surfaceflinger`. |
+| **ZRAM & I/O / SPI** | `CONFIG_ZRAM_DEF_COMP="lzo-rle"`, `ZRAM_WRITEBACK=y`, `SPI_QUP=y`, `52` DTBs (`nt36672a`) | Low CPU ZRAM compression; `/dev/spidev7.1` exposed for IR blaster. |
+| **UFFD GC (`MMAP_TRYLOCK`)** | `CONFIG_USERFAULTFD=y`, **`MMAP_TRYLOCK` absent** (`artd` logs unsupported) | Keep `ro.dalvik.vm.enable_uffd_gc=false` until `4.19` kernel backports `MMAP_TRYLOCK`. |
+| **Root / `DEBUG_FS` / `HZ`** | No built-in KernelSU, `# CONFIG_DEBUG_FS is not set`, `CONFIG_HZ=100`, `policy4` floor `1,113.6 MHz` | `/sys/kernel/debug/wakeup_sources` & `rpm_stats` unavailable; 60s CPU stress max **`58.8 °C` (`0%` throttling)**. |

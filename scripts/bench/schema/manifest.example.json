@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.0",
+  "run_id": "LineageOS_23_20261206_204500",
+  "firmware_id": "LineageOS_23_tulip",
+  "started_at_utc": "2026-12-06T15:45:00.0000000Z",
+  "finished_at_utc": "2026-12-06T16:28:40.0000000Z",
+  "methodology": {
+    "iterations": 20,
+    "warmup_runs": 3,
+    "cold_strategy": "DropCaches",
+    "randomized_order": true,
+    "random_seed": 42,
+    "max_start_temp_c": 38.5,
+    "ram_pressure_mb": 768,
+    "thermal_duration_sec": 900
+  },
+  "experiment_variables": {
+    "allow_charging": false,
+    "allow_nonstock_experiment": false,
+    "enforced_stock_scales": true,
+    "notes": "Strict stock defaults required"
+  },
+  "preconditions": {
+    "passed": true,
+    "fail_count": 0,
+    "warn_count": 0,
+    "gates": [
+      { "gate": "screen_on", "status": "PASS", "detail": "Display Power: state=ON" },
+      { "gate": "keyguard_unlocked", "status": "PASS", "detail": "Lockscreen inactive in dumpsys window" },
+      { "gate": "stock_animation_scales", "status": "PASS", "detail": "win=1.0,trn=1.0,ani=1.0" },
+      { "gate": "stock_blur_toggle", "status": "PASS", "detail": "disable_window_blurs=0,ro_supports_blur=0" },
+      { "gate": "fixed_brightness", "status": "PASS", "detail": "mode=manual(0),value=120" },
+      { "gate": "airplane_mode", "status": "PASS", "detail": "airplane_mode_on=1" },
+      { "gate": "dnd_mode", "status": "PASS", "detail": "zen_mode=1" },
+      { "gate": "navigation_mode", "status": "PASS", "detail": "NAV_MODE=gestural|NAV_SETTING=2|NAV_OVERLAY=com.android.internal.systemui.navbar.gestural" },
+      { "gate": "battery_level", "status": "PASS", "detail": "level=78%,bat_temp_c=31.2" },
+      { "gate": "charging_state", "status": "PASS", "detail": "discharging (BAT_LEVEL=78|BAT_TEMP_C=31.2|BAT_CHARGING=false)" },
+      { "gate": "thermal_baseline", "status": "PASS", "detail": "zone=quiet-therm-adc temp=34.5C <= threshold=38.5C" },
+      { "gate": "dexopt_idle", "status": "PASS", "detail": "no active dex2oat/artd processes (waited=0s)" }
+    ]
+  },
+  "environment": {
+    "identity": {
+      "ro.build.fingerprint": "xiaomi/tulip/tulip:17/CP2A.260605.016/eng.dev:userdebug/test-keys",
+      "ro.build.version.security_patch": "2026-06-05",
+      "kernel_uname": "Linux localhost 4.19.325-perf #1 SMP PREEMPT armv8l",
+      "navigation_mode": "gestural"
+    },
+    "ref_thermal_zone": {
+      "path": "/sys/class/thermal/thermal_zone11/temp",
+      "type": "quiet-therm-adc"
+    }
+  },
+  "artifacts": {
+    "perfetto_trace": {
+      "Status": "PASS",
+      "Reason": "",
+      "Bytes": 4829184,
+      "LocalPath": "logs/bench_runs/LineageOS_23_20261206_204500/traces/LineageOS_23_20261206_204500.perfetto-trace"
+    },
+    "temp_trace_1hz": {
+      "PullOk": true,
+      "Bytes": 148200,
+      "LocalPath": "logs/bench_runs/LineageOS_23_20261206_204500/temp_trace_1hz.csv"
+    }
+  },
+  "unmeasurable_metrics": [
+    {
+      "metric": "touch_to_photon_latency",
+      "status": "NOT_MEASURED",
+      "reason": "Requires external 240fps high-speed camera",
+      "method": "docs/METHODOLOGY_AND_UNMEASURABLES.md#240fps-touch-to-photon"
+    }
+  ],
+  "validation_summary": {
+    "total_records": 482,
+    "pass_count": 445,
+    "fail_count": 1,
+    "warmup_count": 36,
+    "failures": [
+      "launch_cold/Camera iter=14: rc=0 am= gfx=Total frames rendered == 0 (invalid capture or app did not render)"
+    ]
+  },
+  "restore_verification": {
+    "overall_verified": true,
+    "restored_at_utc": "2026-12-06T16:28:40.0000000Z",
+    "checks": [
+      { "setting": "global.window_animation_scale", "expected": "1.0", "actual": "1.0", "verified": true },
+      { "setting": "global.transition_animation_scale", "expected": "1.0", "actual": "1.0", "verified": true },
+      { "setting": "global.animator_duration_scale", "expected": "1.0", "actual": "1.0", "verified": true },
+      { "setting": "global.disable_window_blurs", "expected": "0", "actual": "0", "verified": true },
+      { "setting": "global.stay_on_while_plugged_in", "expected": "0", "actual": "0", "verified": true }
+    ]
+  },
+  "overall_status": "FAIL_WITH_FINDINGS"
+}

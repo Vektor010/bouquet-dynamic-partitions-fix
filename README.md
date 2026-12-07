@@ -1,6 +1,6 @@
 # tulip-dynamic-partitions-fix
 
-[![Release](https://img.shields.io/badge/Release-v2.2.0-10B981?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Vektor010/tulip-dynamic-partitions-fix/releases/latest)
+[![Release](https://img.shields.io/badge/Release-v2.3.0-10B981?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Vektor010/tulip-dynamic-partitions-fix/releases/latest)
 [![Telegram](https://img.shields.io/badge/Telegram-NexCore_PC-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/nexcorepc)
 [![Device](https://img.shields.io/badge/Device-Redmi%20Note%206%20Pro%20(Tulip)-blue.svg)](#-device-compatibility)
 [![SoC](https://img.shields.io/badge/SoC-Qualcomm%20Snapdragon%20636-orange.svg)](#-device-compatibility)
@@ -82,7 +82,8 @@ Once you know the basics above, choose the workflow that fits what you want to d
 | **100% Manual DIY Porting (or with Patches)** | 🇷🇺 [`PORTING_TO_V7_BEGINNER_GUIDE.md`](docs/ru/PORTING_TO_V7_BEGINNER_GUIDE.md) • 🇬🇧 [`PORTING_TO_V7_BEGINNER_GUIDE.md`](docs/en/PORTING_TO_V7_BEGINNER_GUIDE.md) | Step-by-step unpacking, removing `whyred` bloat, no-blur, PowerHAL `paths`, `schedutil`, eMMC `mq-deadline`, and thermal config — **fully manual without scripts OR using ready patches**. |
 | **Building From ROM Source (`device/xiaomi/tulip`)** | 🇷🇺 [`ROM_BUILDER_SOURCE_GUIDE.md`](docs/ru/ROM_BUILDER_SOURCE_GUIDE.md) • 🇬🇧 [`ROM_BUILDER_SOURCE_GUIDE.md`](docs/en/ROM_BUILDER_SOURCE_GUIDE.md) | Strip `whyred` leftovers at build time, integrate `tulip_cust`, `WITH_DEXPREOPT`, `Thermal HAL`, and `0.5x` overlays directly in `device.mk` / `BoardConfig.mk`. |
 | **Overclocked Kernels (`SanKernel 1.2.1`) & Comparison** | [`kernels/`](kernels/README.md) ([`boot-2.2GHz-v7.img`](kernels/boot-sankernel-1.2.1-perf-noroot-2.2GHz-voltage-v7.img) • [`AROMA ZIP`](kernels/SanKernel-sdm660-4.19-tulip-1.2.1-log-aroma.zip)) | Best daily **`2.2 GHz Perf-noroot`** (`v7`) image, universal AROMA installer (`2.2/2.45 GHz` + root), and **Stock vs `2.45 GHz` vs `2.2 GHz`** benchmark table. |
-| **Ready Config Templates & Recovery Patch** | [`patches/tulip-v7-baseline/`](patches/tulip-v7-baseline/README.md) • [`tulip-post-rom-fix-patch.zip`](tulip-post-rom-fix-patch.zip) | Drop-in `powerhint_636.json`, `init.qcom.power.tulip.snippet.rc`, `thermal-engine-tulip.conf`, or 1-flash recovery ZIP patch `v2.2.0`. |
+| **Ready Config Templates & Recovery Patch** | [`patches/tulip-v7-baseline/`](patches/tulip-v7-baseline/README.md) • [`tulip-a17-v11-fixes/`](patches/tulip-a17-v11-fixes/README.md) • [`tulip-post-rom-fix-patch.zip`](tulip-post-rom-fix-patch.zip) | Drop-in `powerhint_636.json`, `/dev/spidev7.1` IR HAL fix, `init.uclamp.tulip.rc`, `thermal-engine-tulip.conf`, `v9` reference, or recovery ZIP patch. |
+| **A17 Benchmarks & Diagnostics Suite** | [`VoltageOS v11 vs Infinity X 4.3`](docs/reference/a17-voltage-v11-vs-infinity-43/DEVELOPER_REPORT.md) • [`tulip_regression_suite.ps1`](scripts/tulip_regression_suite.ps1) • [`tulip_diag.ps1`](scripts/tulip_diag.ps1) | Hardware-verified UI jank (`1.0x`/`0.5x`), 7-app RAM stress, `60s` thermal checks, and safe `boot.img` backup/rollback. |
 
 ---
 
@@ -115,6 +116,7 @@ Once you know the basics above, choose the workflow that fits what you want to d
 * [Automated Patcher](docs/en/AUTOMATIC_PATCH_GUIDE.md) — PowerShell & Python 1-click workflows.
 * [Whyred -> Tulip Porting & Fix Patch](docs/en/WHYRED_TO_TULIP_PORTING_AND_PATCH.md) — Porting `whyred` ROMs, PowerHAL race fix, blur lag, `Keymaster -38`, and recovery patch ZIP.
 * [VoltageOS v4 Diagnostics](docs/reference/voltageos-v4/DEVELOPER_REPORT.md) — Full 14-section A17 hardware, boot, kernel, and bug audit (`BUGS.md`, `CHANGES.md`, `RECOMMENDED_FIXES.md`).
+* [VoltageOS v11 vs Infinity X v4.3 A17 Report](docs/reference/a17-voltage-v11-vs-infinity-43/DEVELOPER_REPORT.md) — Dec 2026 benchmarks, `SouthWest-NG-0.23.0` `.config` audit, IR `/dev/spidev7.1`, `uclamp`, and RAM stress.
 * [Recovery Installation & Flashing](docs/en/RECOVERY_INSTALLATION.md) — Fastboot recovery flashing, OrangeFox/TWRP, F2FS.
 * [Backup and Rollback](docs/en/BACKUP_AND_RESTORE.md) — EFS protection, clean MIUI rollback.
 * [FAQ](docs/en/FAQ.md) — Answers to community questions.

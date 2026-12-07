@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TulipBenchmarkMeasurement",
+  "description": "Strict 15-field schema for both CSV rows and JSON measurement records.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "firmware_id",
+      "fingerprint",
+      "run_id",
+      "scenario",
+      "mode",
+      "iteration",
+      "metric",
+      "value",
+      "unit",
+      "timestamp",
+      "temp",
+      "battery_level",
+      "charging",
+      "nav_mode",
+      "status"
+    ],
+    "properties": {
+      "firmware_id": { "type": "string", "minLength": 1 },
+      "fingerprint": { "type": "string", "minLength": 1 },
+      "run_id": { "type": "string", "minLength": 1 },
+      "scenario": { "type": "string", "minLength": 1 },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "COLD_DropCaches",
+          "COLD_Reboot",
+          "COLD_AmStartForceStop",
+          "WARM",
+          "UIAUTOMATOR",
+          "SYSTEMUI",
+          "CONTROLLED_RSS",
+          "SUSTAINED_CPU",
+          "NONE"
+        ]
+      },
+      "iteration": { "type": "integer", "minimum": 0 },
+      "metric": { "type": "string", "minLength": 1 },
+      "value": { "type": "string", "description": "Numeric string or 'NA' when status is FAIL/NOT_MEASURED" },
+      "unit": { "type": "string" },
+      "timestamp": { "type": "string", "format": "date-time" },
+      "temp": { "type": "string", "description": "Celsius string or 'NA'" },
+      "battery_level": { "type": "string", "description": "Integer percent string or 'NA'" },
+      "charging": { "type": "string", "enum": ["true", "false", "NA"] },
+      "nav_mode": { "type": "string", "enum": ["gestural", "3button", "2button", "unknown", "NA"] },
+      "status": { "type": "string", "enum": ["PASS", "FAIL", "WARMUP", "NOT_MEASURED"] }
+    }
+  }
+}

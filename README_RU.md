@@ -6,7 +6,7 @@
   <img src="assets/branding/cyber_60fps_tulip_banner.svg" alt="Tulip Dynamic Partitions Fix — Redmi Note 6 Pro Android 15–17" width="100%"/>
   <br/><br/>
 
-  [![Release](https://img.shields.io/badge/Release-v2.2.0-10B981?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Vektor010/tulip-dynamic-partitions-fix/releases/latest)
+  [![Release](https://img.shields.io/badge/Release-v2.3.0-10B981?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Vektor010/tulip-dynamic-partitions-fix/releases/latest)
   [![Telegram](https://img.shields.io/badge/Telegram-NexCore_PC-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/nexcorepc)
   [![Device](https://img.shields.io/badge/Device-Redmi%20Note%206%20Pro%20(Tulip)-8B5CF6?style=for-the-badge)](#-паспорт-совместимости)
   [![Android](https://img.shields.io/badge/Android-15%20%7C%2016%20%7C%2017-00F0FF?style=for-the-badge)](#-паспорт-совместимости)
@@ -261,7 +261,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\collect_android17_optimized.p
 | **Порт `whyred -> tulip` с нуля (вручную или патчами)** | **[`PORTING_TO_V7_BEGINNER_GUIDE.md`](docs/ru/PORTING_TO_V7_BEGINNER_GUIDE.md)** | Подробная инструкция для новичков: как **самостоятельно вручную** распаковать образы, почистить `whyred`, отключить блюр, поправить `PowerHAL`, `schedutil`, eMMC (`mq-deadline`/`kyber`) и термоконтроль без наших скриптов, либо с готовыми патчами. |
 | **Сборка ROM из исходников (`device/xiaomi/tulip`)** | **[`ROM_BUILDER_SOURCE_GUIDE.md`](docs/ru/ROM_BUILDER_SOURCE_GUIDE.md)** | Как сразу на этапе компиляции вырезать `whyred`-библиотеки/оверлеи, вшить `powerhint_636.json`, `Thermal HAL`, `tulip_cust` и `WITH_DEXPREOPT` (включая `Aperture`). |
 | **Ядра с разгоном (`SanKernel 1.2.1`) и таблица сравнения** | **[`kernels/`](kernels/README.md)** ([`boot-2.2GHz-perf-noroot.img`](kernels/boot-sankernel-1.2.1-perf-noroot-2.2GHz-voltage-v7.img) • [`AROMA ZIP`](kernels/SanKernel-sdm660-4.19-tulip-1.2.1-log-aroma.zip)) | Лучшее повседневное ядро `2.2 GHz Perf-noroot` (`v7`), AROMA-установщик (`2.2/2.45 GHz` + root) и подробная таблица сравнения **Сток vs `2.45 ГГц` vs `2.2 ГГц`**. |
-| **Готовые конфиги и recovery ZIP-патч** | **[`patches/tulip-v7-baseline/`](patches/tulip-v7-baseline/README.md)** • **[`tulip-post-rom-fix-patch.zip`](tulip-post-rom-fix-patch.zip)** | Готовые `powerhint_636.json`, `init.qcom.power.tulip.snippet.rc`, `thermal-engine-tulip.conf`, `tulip_tree_properties.prop`, `clean_whyred_bloat.sh` и recovery-патч `v2.2.0`. |
+| **Готовые конфиги, A17-фиксы и ZIP-патч** | **[`tulip-v7-baseline/`](patches/tulip-v7-baseline/README.md)** • **[`tulip-a17-v11-fixes/`](patches/tulip-a17-v11-fixes/README.md)** • **[`tulip-post-rom-fix-patch.zip`](tulip-post-rom-fix-patch.zip)** | Готовые `powerhint_636.json`, фикс ИК-порта (`/dev/spidev7.1`), `init.uclamp.tulip.rc`, `thermal-engine-tulip.conf`, шаблон `v9` и recovery-патч. |
+| **Тесты A17 (`VoltageOS v11` vs `Infinity X 4.3`)** | **[`Сводный отчёт A17`](docs/reference/a17-voltage-v11-vs-infinity-43/DEVELOPER_REPORT.md)** • **[`tulip_regression_suite.ps1`](scripts/tulip_regression_suite.ps1)** • **[`tulip_diag.ps1`](scripts/tulip_diag.ps1)** | Замеры интерфейса (`1.0x`/`0.5x`), нагрузка ОЗУ (7 приложений, `0` выгрузок), термостресс 60 с, аудит ядра `SouthWest-NG` и бэкап `boot.img`. |
 
 ---
 
@@ -286,7 +287,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\collect_android17_optimized.p
 
 - **Готовый гайд по порту уровня `v7` + патчи:** [🛠 Инструкция по порту для новичков (`v7`)](docs/ru/PORTING_TO_V7_BEGINNER_GUIDE.md) • [🏗 Для сборщиков ROM (исходники)](docs/ru/ROM_BUILDER_SOURCE_GUIDE.md) • [📁 Шаблоны и фиксы `v7/v8`](patches/tulip-v7-baseline/README.md) • [📦 ZIP-патч `v2.2.0`](tulip-post-rom-fix-patch.zip)
 - **Все русскоязычные гайды (`14` документов):** [📚 Оглавление документации](docs/ru/README.md) • [📖 Единый гайд по Tulip A17](docs/ru/FULL_TULIP_A17_GUIDE.md) • [🔧 Порт Whyred -> Tulip и патч](docs/ru/WHYRED_TO_TULIP_PORTING_AND_PATCH.md) • [⚡ Справочник Fastboot](docs/ru/FASTBOOT_CHEAT_SHEET.md)
-- **Отчёты по VoltageOS 6.0 v4 (EN):** [`DEVELOPER_REPORT.md`](docs/reference/voltageos-v4/DEVELOPER_REPORT.md) • [`BUGS.md`](docs/reference/voltageos-v4/BUGS.md) • [`RECOMMENDED_FIXES.md`](docs/reference/voltageos-v4/RECOMMENDED_FIXES.md)
+- **Отчёты по A17 (EN):** [`VoltageOS v4`](docs/reference/voltageos-v4/DEVELOPER_REPORT.md) • [`VoltageOS v11 vs Infinity X v4.3`](docs/reference/a17-voltage-v11-vs-infinity-43/DEVELOPER_REPORT.md) • [`tulip-a17-v11-fixes`](patches/tulip-a17-v11-fixes/README.md) • [`tulip-v9-reference`](patches/tulip-v9-reference/README.md)
 - **Скрипты, ядро, патч и драйверы:** [`kernels/`](kernels/README.md) • [`scripts/`](scripts/) • [`patches/tulip-v7-baseline/`](patches/tulip-v7-baseline/README.md) • [`patch_src/`](patch_src/META-INF/com/google/android/update-binary) • [`drivers/`](drivers/README.md) • [`tests/`](tests/) • [`diagnostics/`](diagnostics/)
 - **Telegram-канал проекта — NexCore PC:** [**https://t.me/nexcorepc**](https://t.me/nexcorepc)
 

@@ -4,6 +4,19 @@ All notable technical updates to this toolkit are documented in this file.
 
 ---
 
+## [2.3.0] - 2026-12-07
+
+### Added
+* **Android 17 Verified Fix Pack ([`patches/tulip-a17-v11-fixes/`](patches/tulip-a17-v11-fixes/README.md)):**
+  * Live-verified Lineage **IR AIDL SPI (`/dev/spidev7.1`)** drop-in templates ([`android.hardware.ir-service.lineage.xiaomi_sdm660.rc`](patches/tulip-a17-v11-fixes/android.hardware.ir-service.lineage.xiaomi_sdm660.rc) & [`android.hardware.consumerir.xml`](patches/tulip-a17-v11-fixes/android.hardware.consumerir.xml)), removing the `whyred` property lock and `disabled` flag.
+  * Reference [`init.uclamp.tulip.rc`](patches/tulip-a17-v11-fixes/init.uclamp.tulip.rc) + guidance for moving `surfaceflinger` out of `0-3` LITTLE cores, enforcing `ro.surface_flinger.supports_background_blur=0`, dexpreopting `Launcher3`/`Aperture`/`Wallpaper` (`speed`), keeping `ro.dalvik.vm.enable_uffd_gc=false` without `MMAP_TRYLOCK`, fixing `0.cn.pool.ntp.org` in `gps.conf`, and fixing `0644` `build.prop` permissions.
+* **`v9` Reference Architecture ([`patches/tulip-v9-reference/README.md`](patches/tulip-v9-reference/README.md)):** Isolated Layer 1–4 portability reference (DTB thermal trips, `expose.aux=0`, `PowerHAL`, Android 17 VINTF/BPF notes).
+* **Head-to-Head A17 Audit (`VoltageOS v11` vs `Infinity X v4.3`):** Added [`docs/reference/a17-voltage-v11-vs-infinity-43/DEVELOPER_REPORT.md`](docs/reference/a17-voltage-v11-vs-infinity-43/DEVELOPER_REPORT.md) with `1.0x` vs `0.5x` UI frame-jank, 7-app RAM multitasking (`0` `lmkd` kills), 60s thermal stress (`58.8 °C`, `0%` throttling), full camera suite, and bug proofs.
+* **`SouthWest-NG-0.23.0` Kernel `IKCONFIG` Audit ([`kernels/README.md`](kernels/README.md)):** Documented extracted `6,040`-line `.config` (`Clang 22.0.2`, `ThinLTO`, `PSI=y`, `UCLAMP=y`, `ZRAM lzo-rle`, `# CONFIG_DEBUG_FS is not set`, missing `MMAP_TRYLOCK`).
+* **Diagnostic, Regression & Benchmark Suite (`scripts/`):** Added modular [`scripts/tulip_diag.ps1`](scripts/tulip_diag.ps1), [`scripts/tulip_regression_suite.ps1`](scripts/tulip_regression_suite.ps1), [`scripts/gates.json`](scripts/gates.json), and [`scripts/bench/`](scripts/bench/Run-TulipBenchmark.ps1) for repeatable UI/thermal/logcat checks and safe `boot.img` backup/rollback.
+
+---
+
 ## [2.2.0] - 2026-12-05
 
 ### Added

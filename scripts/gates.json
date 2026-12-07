@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.0",
+  "baseline_target": "VoltageOS v9 (tulip)",
+  "critical_packages": [],
+  "critical_packages_note": "SET MANUALLY (VERIFY ON DEVICE): add critical package/process names for fatal_critical_packages gate",
+  "pre_stress_max_temp_c": {
+    "threshold": null,
+    "unit": "C",
+    "required": true,
+    "comment": "SET MANUALLY: maximum allowed starting temperature before thermal stress"
+  },
+  "gates": [
+    {
+      "name": "fatal_critical_packages",
+      "metric": "fatal_critical_count",
+      "operator": "<=",
+      "threshold": 0,
+      "unit": "count",
+      "required": true,
+      "comment": "SET MANUALLY critical_packages list (VERIFY ON DEVICE); UNKNOWN if critical_packages is empty"
+    },
+    {
+      "name": "fatal_exceptions_all",
+      "metric": "fatal_all_count",
+      "operator": "<=",
+      "threshold": null,
+      "unit": "count",
+      "required": false,
+      "comment": "SET MANUALLY: total FATAL EXCEPTION count across all processes"
+    },
+    {
+      "name": "avc_denied",
+      "metric": "avc_denied_count",
+      "operator": "<=",
+      "threshold": null,
+      "unit": "count",
+      "required": false,
+      "comment": "SET MANUALLY (INFO by default; strict gate via -StrictAvc or non-null threshold)"
+    },
+    {
+      "name": "libperfmgr_write_errors",
+      "metric": "libperfmgr_err_count",
+      "operator": "<=",
+      "threshold": null,
+      "unit": "count",
+      "required": true,
+      "comment": "SET MANUALLY: PowerHAL node write error count"
+    },
+    {
+      "name": "system_service_registry_errors",
+      "metric": "system_service_reg_err_count",
+      "operator": "<=",
+      "threshold": null,
+      "unit": "count",
+      "required": false,
+      "comment": "SET MANUALLY (INFO when threshold is null)"
+    },
+    {
+      "name": "appop_service_errors",
+      "metric": "appop_service_err_count",
+      "operator": "<=",
+      "threshold": null,
+      "unit": "count",
+      "required": false,
+      "comment": "SET MANUALLY (INFO when threshold is null)"
+    },
+    {
+      "name": "powerhub_launch",
+      "metric": "powerhub_launch_ok",
+      "operator": "==",
+      "threshold": null,
+      "unit": "bool",
+      "required": false,
+      "comment": "SET MANUALLY (VERIFY ON DEVICE): requires Settings$PowerhubActivity verification"
+    },
+    {
+      "name": "wallpaper_cold_total_ms",
+      "metric": "wallpaper_total_time_ms",
+      "operator": "<=",
+      "threshold": null,
+      "unit": "ms",
+      "required": false,
+      "comment": "SET MANUALLY: Wallpaper Cold TotalTime baseline"
+    },
+    {
+      "name": "camera_media_capture",
+      "metric": "camera_new_nonzero_files",
+      "operator": ">=",
+      "threshold": null,
+      "unit": "count",
+      "required": false,
+      "comment": "SET MANUALLY: expected newly created non-zero photo/video file count"
+    },
+    {
+      "name": "thermal_max_temp_c",
+      "metric": "thermal_peak_temp_c",
+      "operator": "<=",
+      "threshold": null,
+      "unit": "C",
+      "required": true,
+      "comment": "SET MANUALLY: maximum peak temperature during 60s sustained stress"
+    },
+    {
+      "name": "cpu_throttled_time_pct",
+      "metric": "cpu_throttled_pct",
+      "operator": "<=",
+      "threshold": null,
+      "unit": "percent",
+      "required": true,
+      "comment": "SET MANUALLY: maximum allowed percentage of samples with throttled CPU max frequency"
+    }
+  ]
+}
