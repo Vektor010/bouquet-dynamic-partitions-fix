@@ -1,39 +1,44 @@
-# 📚 Technical Documentation (English)
+# Documentation Index (English) — `tulip-dynamic-partitions-fix`
 
-[🇷🇺 Документация на русском](../ru/README.md) | [🏠 Home](../../README.md)
+[Русское оглавление](../ru/README.md) | [Main README](../../README.md)
 
-Welcome to the comprehensive technical documentation and toolkit for installing and optimizing dynamic partition ROMs on the **Xiaomi Redmi Note 6 Pro (Tulip)**.
+Complete beginner-to-developer documentation hub for fixing **`Error 1: Block device cust size is too small`** and **F2FS Recovery Bootloops** on **Xiaomi Redmi Note 6 Pro (`tulip`)**.
 
 ---
 
-## 📑 Documentation Index
+## Recommended Path for Beginners
 
-| Section | Description | Target Audience |
+| Step | Guide | What You Will Do |
 | :--- | :--- | :--- |
-| **[🛠 Beginner Porting Guide (v7 Quality)](PORTING_TO_V7_BEGINNER_GUIDE.md)** | Easy step-by-step guide to upgrade a `whyred -> tulip` port to VoltageOS v7 speed (`0%` scroll jank, clean `/vendor`, eMMC, thermal config). | Beginners & Porters |
-| **[🏗 ROM Builder Source Tree Guide](ROM_BUILDER_SOURCE_GUIDE.md)** | How to purge `whyred` bloat and integrate `tulip` configs, `tulip_cust`, `dexpreopt`, and `Thermal HAL` directly during ROM compilation. | ROM Builders / Devs |
-| **[📁 Ready Patches & v7/v8 Templates](../../patches/tulip-v7-baseline/README.md)** | Copy-paste `powerhint_636.json`, `init.qcom.power.rc`, `thermal-engine-tulip.conf`, `build.prop` flags, and `whyred` cleanup helper. | Porters & Builders |
-| **[Getting Started](GETTING_STARTED.md)** | Step-by-step novice guide from unlocked bootloader to first boot. | Beginners |
-| **[Fastboot Command Reference](FASTBOOT_CHEAT_SHEET.md)** | Full Fastboot CLI reference, ARB 4, EDL, partition map, and USB 3.0 fix. | Everyone |
-| **[Device & ROM Compatibility](DEVICE_COMPATIBILITY.md)** | Supported models, hardware specs, Tulip vs Whyred differences, tested ROMs. | Everyone |
-| **[Partitions & Retrofit Super Architecture](PARTITIONS_EXPLAINED.md)** | In-depth explanation of GPT, physical vs logical partitions, and `liblp` metadata. | Everyone |
-| **[Errors & Solutions Catalog](ERRORS_AND_SOLUTIONS.md)** | Comprehensive troubleshooting for Error 1, bootloops, checksum mismatches, and ADB. | Everyone |
-| **[Manual Binary Patch Guide](MANUAL_PATCH_GUIDE.md)** | Hands-on byte replacement and SHA-256 recalculation without closed scripts. | Advanced Users |
-| **[Automated ROM Patcher](AUTOMATIC_PATCH_GUIDE.md)** | 1-click PowerShell and Python tools for preparing ROM ZIPs. | Everyone |
-| **[Whyred -> Tulip Porting & Fix Patch](WHYRED_TO_TULIP_PORTING_AND_PATCH.md)** | Porting `whyred` ROMs to `tulip`, fixing PowerHAL race, Blur lag, Keymaster `-38`, & recovery patch ZIP. | Porters & Users |
-| **[VoltageOS v4 Engineering Reports](../reference/voltageos-v4/DEVELOPER_REPORT.md)** | Complete 14-section A17 (`VoltageOS 6.0 v4`) hardware, boot, kernel & bug diagnostics. | Developers |
-| **[Recovery Installation Guide](RECOVERY_INSTALLATION.md)** | Button-by-button workflows for OrangeFox and TWRP Recovery, F2FS configuration. | Everyone |
-| **[Backup & Disaster Recovery](BACKUP_AND_RESTORE.md)** | Critical partition protection (EFS/Modem/Persist) and clean stock rollback. | Everyone |
-| **[Frequently Asked Questions (FAQ)](FAQ.md)** | Common community inquiries, myth busting, and hardware clarifications. | Everyone |
+| **1** | **[Getting Started Guide](GETTING_STARTED.md)** | Understand ADB, Fastboot, GPT, Retrofit Dynamic Partitions, F2FS, and the full end-to-end roadmap |
+| **2** | **[Backup & Restore Guide](BACKUP_AND_RESTORE.md)** | Back up `EFS`, `Persist`, `Modem`, and `Boot` onto MicroSD/USB-OTG + learn MiFlash `clean all` rollback |
+| **3** | **[Automated Patcher Guide](AUTOMATIC_PATCH_GUIDE.md)** | Fix `Error 1` on any Android 15/16/17 ROM ZIP with built-in Windows PowerShell (`.NET`) or Python |
+| **4** | **[Recovery Installation & F2FS Guide](RECOVERY_INSTALLATION.md)** | Flash OrangeFox `R11.1` / TWRP, install your patched ZIP, switch `Data`/`Cache` to **F2FS**, and `Format Data` |
 
 ---
 
-## ⚡ Core Summary of the Project
+## Reference, Compatibility & Troubleshooting
 
-1. **Issue 1 (Installation Error 1 — `cust` Size Mismatch):**  
-   Retrofitted Android 15–17 custom ROMs are commonly built as unified packages (`bouquet`) using Redmi Note 5 Pro (`whyred`) metadata. Whyred's physical `cust` partition is **832 MB**, while Tulip's factory `cust` is **830.8 MB** (1 MB smaller). Recovery's `liblp` parser enforces physical block size bounds and aborts with **Error 1**.  
-   👉 **Solution:** Reconcile `unsparse_super_empty.img` and `super_dummy.img` metadata to match Tulip's exact byte count (`871366656` bytes).
+| Guide | Purpose |
+| :--- | :--- |
+| **[Device Compatibility](DEVICE_COMPATIBILITY.md)** | Hardware-verified `tulip` ROMs (`VoltageOS 6.0`, `Infinity X v4.2/v4.3`) vs pattern-compatible SDM636 ROMs |
+| **[Errors & Solutions](ERRORS_AND_SOLUTIONS.md)** | Diagnostic fixes for Errors 1–6 (size mismatch, checksum error, F2FS bootloop, R12 splash freeze, driver `.bat` error) |
+| **[Partitions Explained](PARTITIONS_EXPLAINED.md)** | Why `tulip` (`871,366,656` B) vs `whyred` (`872,415,232` B) triggers `Error 1` & why wiping `Cust` does not help |
+| **[Manual Binary Patch Guide](MANUAL_PATCH_GUIDE.md)** | Edit `00 00 00 34 00 00 00 00` -> `00 00 F0 33 00 00 00 00` in HxD + recompute `0PLA` SHA-256 hashes |
+| **[Fastboot Cheat Sheet](FASTBOOT_CHEAT_SHEET.md)** | Safe Fastboot commands, `ARB 4` warnings, EDL mode, and AMD Ryzen USB 2.0 troubleshooting |
+| **[FAQ](FAQ.md)** | Answers on data loss, OTA/monthly updates, R11.1 FBE `/data`, Magisk/KernelSU, and safety |
 
-2. **Issue 2 (Recovery Bootloop — Encryption Failure):**  
-   Modern Linux 4.19 kernel trees enforce `fscrypt v2` encryption on `/data`. Conventional ext4 formatting in older recoveries lacks the requisite inode flags, causing `vold` to crash on early boot and trigger Rescue Party into recovery.  
-   👉 **Solution:** Format `/data` and `/cache` to **F2FS**, which natively provisions required encryption attributes.
+---
+
+## Developer Reports, Patches & Kernel Engineering
+
+| Document | Scope |
+| :--- | :--- |
+| **[VoltageOS v11 vs Infinity X v4.3 Report](../reference/a17-voltage-v11-vs-infinity-43/DEVELOPER_REPORT.md)** | Deep runtime comparison, `IKCONFIG`, GPU/CPU/ZRAM/binder telemetry, and `Infinity X 4.3` vs `VoltageOS v11` audit |
+| **[Tulip A17 v11 Overlay & IR Fixes](../../patches/tulip-a17-v11-fixes/README.md)** | ConsumerIR (`HAL` / permission XML) + `init.uclamp.tulip.rc` overlay fixes |
+| **[Kernel Comparison (`SanKernel 1.2.1` vs `SouthWest-NG-0.23.0`)](../../kernels/README.md)** | Verified `4.19` kernel benchmarks, clock ceilings, and `IKCONFIG` comparison |
+| **[Kernel Dev Improvements (`KERNEL_IMPROVEMENTS_FOR_DEV.md`)](../../kernels/KERNEL_IMPROVEMENTS_FOR_DEV.md)** | Concrete kernel config recommendations for SDM636 Android 16/17 maintainers |
+| **[Tulip v9 Reference (`patches/tulip-v9-reference`)](../../patches/tulip-v9-reference/README.md)** | Upstream ROM maintainer fix pack (`powerhint_636.json`, `thermal-engine.conf`, props) |
+| **[Tulip v7 Baseline (`patches/tulip-v7-baseline`)](../../patches/tulip-v7-baseline/README.md)** | Baseline SDM636 device-tree reference patches |
+| **[Optimization Report](../reference/optimization_report.md)** | Post-flash `optimize_android17.ps1` verification report |
+| **[Driver Installation (`drivers/README.md`)](../../drivers/README.md)** | Qualcomm/Xiaomi Fastboot/ADB Windows driver setup (`install_drivers.cmd`) |

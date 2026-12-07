@@ -1,124 +1,200 @@
-# 📲 Custom Recovery Installation & ROM Flashing (OrangeFox / TWRP)
+# Recovery Installation & F2FS Flashing Guide (OrangeFox / TWRP)
 
-[🇷🇺 Русская версия](../ru/RECOVERY_INSTALLATION.md) | [📚 Index](README.md) | [⚡ Fastboot Reference](FASTBOOT_CHEAT_SHEET.md)
+[Русская версия](../ru/RECOVERY_INSTALLATION.md) | [Docs Index](README.md) | [Fastboot Cheat Sheet](FASTBOOT_CHEAT_SHEET.md)
 
-This comprehensive guide covers:
-1. **How to install the custom recovery (OrangeFox / TWRP) onto your phone from a PC via Fastboot.**
-2. **How to flash the prepared ROM archive inside recovery and configure F2FS storage to prevent bootloops.**
+**Target device:** Xiaomi Redmi Note 6 Pro (`tulip` / `twolip`, Snapdragon 636, `A-only`, `ARB 4`)
+
+---
+
+## Table of Contents
+
+1. [What is this?](#1-what-is-this)
+2. [Why do you need it?](#2-why-do-you-need-it)
+3. [Requirements](#3-requirements)
+4. [Before you start](#4-before-you-start)
+5. [Step-by-step instructions](#5-step-by-step-instructions)
+6. [Expected result](#6-expected-result)
+7. [Common mistakes](#7-common-mistakes)
+8. [Troubleshooting](#8-troubleshooting)
+9. [Recovery / rollback](#9-recovery--rollback)
+
+---
+
+## 1. What is this?
+
+This guide explains two essential phases in beginner-friendly detail:
+1. **Installing a Custom Recovery (`OrangeFox` or `TWRP`)** onto Redmi Note 6 Pro (`tulip`) from your PC using **Fastboot**.
+2. **Flashing your patched Custom ROM `.zip`** and formatting `Data` and `Cache` to **F2FS** so Android 15, 16, or 17 boots cleanly instead of looping back into Recovery.
+
+If you are new to these tools:
+- **Fastboot** is the bootloader maintenance mode (`Volume Down + Power`) where your PC writes `recovery.img` before Android starts.
+- **Custom Recovery** (`OrangeFox` / `TWRP`) replaces Xiaomi's restricted stock recovery so you can back up partitions, switch filesystems (`ext4` <-> `F2FS`), and flash Custom ROMs.
+- **F2FS** is the flash storage filesystem expected by modern Android 15–17 `tulip` ROMs on `/data` and `/cache`.
+
+---
+
+## 2. Why do you need it?
+
+- Xiaomi's factory Mi Recovery blocks unsigned Custom ROMs and does not support Retrofit Dynamic Partitions (`qti_dynamic_partitions`).
+- Older TWRP/OrangeFox builds either lack **F2FS** formatting tools (`mkfs.f2fs`) or fail to handle retrofitted `super` metadata properly.
+- Flashing an Android 15–17 ROM without converting `Data` and `Cache` to **F2FS** and running `Format Data` often triggers an **F2FS / `fscrypt v2` recovery bootloop**.
+
+---
+
+## 3. Requirements
+
+| Requirement | Details |
+| :--- | :--- |
+| **Unlocked Bootloader** | Open padlock / `unlocked` text shown at power-on (`fastboot oem device-info` shows `Device unlocked: true`) |
+| **USB Drivers** | Run [`drivers/install_drivers.cmd`](../../drivers/README.md) as Administrator on Windows |
+| **Platform Tools** | `adb` and `fastboot` installed (`winget install Google.PlatformTools` or extracted Google `platform-tools`) |
+| **Recovery File** | **OrangeFox R11.1 (`fox_R11.1`) for `tulip`** recommended (extract `recovery.img` from the `.zip`), or latest **TWRP** for `tulip` |
+| **Patched ROM ZIP** | Output from **[Automated Patcher Guide](AUTOMATIC_PATCH_GUIDE.md)** (`*-tulip-fixed.zip`) |
+| **Storage / Transfer** | MicroSD card, USB-OTG drive, or USB cable for `adb sideload` |
 
 > [!TIP]
-> For the complete reference of low-level commands, Anti-Rollback (ARB 4) checks, EDL modes, and AMD Ryzen USB 3.0 hang fixes, see the **[Fastboot Command Reference](FASTBOOT_CHEAT_SHEET.md)**.
+> Some `tulip` units freeze on the splash logo with **OrangeFox R12**. Use **`OrangeFox R11.1` (`fox_R11.1`)** if R12 hangs on startup. Also note that OrangeFox R11.1 **cannot auto-decrypt Android 17 FBE `/data`**, so keep ROM ZIPs on MicroSD/USB-OTG or use `adb sideload`.
 
 ---
 
-## 📥 Part 1: Installing Custom Recovery via Fastboot
+## 4. Before you start
 
-Follow this procedure if your phone is currently running stock MIUI recovery or if you are flashing custom recovery for the first time.
-
-### 📋 Prerequisites:
-1. **Unlocked Bootloader:** Ensure "unlocked" with an open padlock icon is displayed at boot.
-2. **Fastboot USB Drivers:** Run [`drivers/install_drivers.cmd`](../../drivers/README.md) as Administrator on your PC.
-3. **ADB & Fastboot CLI Tools:** Installed via `winget install Google.PlatformTools` or unpacked from the Google Platform Tools archive.
-4. **Recovery Image File:** Download an up-to-date image for **Redmi Note 6 Pro (Tulip)**:
-   * **OrangeFox Recovery** (Recommended) — Download the `OrangeFox-*.zip` archive and extract `recovery.img` from it.
-   * **TWRP Recovery** — Download `twrp-*-tulip.img` and rename it to `recovery.img` for convenience.
+> [!CAUTION]
+> **READ BEFORE TYPING ANY COMMAND:**
+> 1. **Back up personal data** to your PC — `Format Data` and converting to F2FS erase internal storage completely.
+> 2. **Make an OrangeFox backup** of `EFS`, `Persist`, `Modem`, and `Boot` onto MicroSD/USB-OTG before flashing any ROM ([Backup Guide](BACKUP_AND_RESTORE.md)).
+> 3. **NEVER wipe `Cust` (`/dev/block/mmcblk0p63`), `Persist`, or `Modem`** in Recovery.
+> 4. If you have an **AMD Ryzen PC**, use a black **USB 2.0** port or USB 2.0 hub for Fastboot commands.
 
 ---
 
-### 🔌 Step-by-Step Fastboot Commands:
+## 5. Step-by-step instructions
 
-#### Step 1. Put the Phone into Fastboot Mode
-1. Power off the smartphone completely.
-2. Press and hold **Volume Down + Power** simultaneously.
-3. Keep holding for 5–7 seconds until the screen displays the orange **FASTBOOT** banner (or the Xiaomi bunny mascot).
-4. Connect the phone to your PC using a reliable Micro-USB cable (preferably a black USB 2.0 rear port on your motherboard).
+### Part A — Flash Custom Recovery via Fastboot
 
-#### Step 2. Hardware Pre-Flight Verification
-Open a PowerShell or Command Prompt terminal in the directory where your `recovery.img` is saved:
+#### Step 1: Enter Fastboot Mode
+1. Power off your Redmi Note 6 Pro completely.
+2. Hold **Volume Down + Power** together for 5–7 seconds until the orange **FASTBOOT** screen appears.
+3. Connect the phone to your PC via Micro-USB (USB 2.0 port preferred).
+
+#### Step 2: Verify Device Connection & Unlock State
+Open PowerShell or Command Prompt inside the folder containing `recovery.img`:
 
 ```powershell
-# 1. Verify device detection
+# 1. Confirm PC detects the phone in Fastboot mode (should print an ID + "fastboot")
 fastboot devices
 
-# 2. Confirm hardware codename (prevents flashing wrong device firmware)
+# 2. Verify codename so you never flash another phone's image
 fastboot getvar product
 # Expected: product: tulip (or twolip)
 
-# 3. Confirm bootloader unlock status
+# 3. Confirm bootloader is unlocked before flashing
 fastboot oem device-info
-# Strictly required: Device unlocked: true
+# Must include: Device unlocked: true
 ```
 
-#### Step 3. Flash Recovery Image to the Hardware Partition
-Write the recovery image directly to the physical `recovery` partition:
+#### Step 3: Flash the Recovery Image
 ```powershell
+# Writes recovery.img to the dedicated physical recovery partition (safe on A-only tulip)
 fastboot flash recovery recovery.img
 ```
-> **Expected Output:**
-> ```text
-> Sending 'recovery' (35728 KB)... OKAY [  1.120s]
-> Writing 'recovery'...            OKAY [  0.345s]
-> Finished. Total time: 1.512s
-> ```
 
-#### Step 4. Initial Boot into Custom Recovery
+*Expected output:*
+```text
+Sending 'recovery' (35728 KB)... OKAY [  1.120s]
+Writing 'recovery'...            OKAY [  0.345s]
+Finished. Total time: 1.512s
+```
+
+#### Step 4: Boot Immediately Into Custom Recovery (Prevent Stock Overwrite!)
+
 > [!CAUTION]
-> **CRITICAL: PREVENTING STOCK MIUI OVERWRITE!**  
-> If you reboot normally into the Android operating system at this point, stock MIUI will **automatically overwrite your custom recovery with the factory recovery** on its first startup!  
-> You MUST boot directly into your newly flashed custom recovery immediately.
+> **DO NOT reboot normally into MIUI right after `fastboot flash recovery`!**
+> Stock MIUI automatically overwrites custom recovery back to stock Mi Recovery on normal boot. Boot directly into OrangeFox/TWRP now:
 
-Initiate an immediate direct boot from RAM:
 ```powershell
+# Temporarily boots recovery.img directly without letting MIUI start
 fastboot boot recovery.img
 ```
-*(Alternative manual method: Press and hold **Volume Up + Power** on the phone, then execute `fastboot reboot`. The moment the display goes dark, release the Power button but keep holding Volume Up until the OrangeFox/TWRP splash screen appears).*
+*(Alternative: hold **Volume Up + Power**, run `fastboot reboot`, release Power once the screen turns black, and keep holding **Volume Up** until OrangeFox/TWRP appears.)*
 
-#### Step 5. Persist OrangeFox Installation (OrangeFox Only)
-If you downloaded OrangeFox as a full ZIP package:
-1. After booting into OrangeFox, transfer the complete `OrangeFox-*.zip` archive to your MicroSD card or phone storage.
-2. In the OrangeFox interface, navigate to the **Files** tab ➔ select `OrangeFox-*.zip` ➔ **Swipe to Install**.
-3. OrangeFox will flash its survival engine, kernel ramdisk patches, and automatic recovery maintenance scripts, then reboot back into permanent OrangeFox.
+#### Step 5: Make OrangeFox Permanent (OrangeFox `.zip` users)
+1. Once inside OrangeFox, copy the full `OrangeFox-*.zip` onto a MicroSD card (or use `adb sideload`).
+2. Tap **Files** -> select `OrangeFox-*.zip` -> **Swipe to Install**.
+3. OrangeFox installs its survival scripts and reboots back into permanent OrangeFox.
 
 ---
 
-## 🦊 Part 2: Flashing ROM via OrangeFox (Recommended)
+### Part B — Flash Patched ROM & Configure F2FS in OrangeFox
 
-### Step 1. Transfer ROM to Phone
-* **Option A (MicroSD Card):** Copy `*-tulip-fixed.zip` to a MicroSD card or USB-OTG drive.
-* **Option B (ADB Sideload):** Connect phone to PC, go to **Menu ➔ ADB Sideload ➔ swipe to start**, and run on PC:
+#### Step 6: Deliver the Patched ROM ZIP
+- **Option 1 (Recommended on A17 R11.1): MicroSD / USB-OTG** — Copy `YourROM-tulip-fixed.zip` onto a MicroSD card or USB-OTG flash drive.
+- **Option 2: `adb sideload`** — In OrangeFox, open **Menu -> ADB Sideload -> Swipe**, then run on your PC:
   ```powershell
-  adb sideload "C:\path\to\ROM-tulip-fixed.zip"
+  # Streams the patched ZIP directly from your PC over USB into Recovery
+  adb sideload "C:\Path\To\YourROM-tulip-fixed.zip"
   ```
 
-### Step 2. Flash the Archive
-1. On the main OrangeFox screen, tap the **Files** tab (folder icon).
-2. Select your `*-tulip-fixed.zip` file.
-3. Swipe right to confirm (**Swipe to Install**).
-4. Wait for installation to conclude with `Status 0` / `Success`.
+#### Step 7: Flash the ROM ZIP
+1. In OrangeFox **Files**, tap `YourROM-tulip-fixed.zip` (or finish `adb sideload`).
+2. **Swipe to Install**.
+3. Wait until it finishes with **`Success` / `Process ended with signal: 0`**.
 
-### Step 3. Configure F2FS Storage (Prevent Bootloop)
+#### Step 8: Convert `Data` and `Cache` to F2FS (Anti-Bootloop Step)
+
 > [!IMPORTANT]
-> **DO NOT REBOOT DIRECTLY AFTER FLASHING!**
-1. Tap the **Menu icon** (three horizontal bars, bottom right).
-2. Tap **Manage Partitions**.
-3. Select **Data** ➔ tap **Change FS** ➔ choose **F2FS** ➔ swipe to apply.
-4. Go back one step, select **Cache** ➔ tap **Change FS** ➔ choose **F2FS** ➔ swipe to apply.
+> **DO NOT TAP `Reboot System` RIGHT AFTER FLASHING!**
 
-### Step 4. Format Data
-1. Navigate to the **Wipe** tab.
-2. Tap **Format Data**.
-3. Type `yes` and confirm.
-4. Tap **Reboot System**.
+1. Tap **Menu** (bottom-right three lines) -> **Manage Partitions**.
+2. Tap **`Data`** -> **Change FS** -> choose **`F2FS`** -> **Swipe**.
+3. Go back one step, tap **`Cache`** -> **Change FS** -> choose **`F2FS`** -> **Swipe**.
+
+#### Step 9: Format Data & Boot Android
+1. Open the **Wipe** tab (trash icon) -> tap **Format Data**.
+2. Type `yes` and confirm. *(Required to initialize fresh F2FS encryption metadata.)*
+3. Tap **Reboot System**.
 
 ---
 
-## 🔷 Method 2: In TWRP Recovery
+### Alternative — Same Post-Flash Steps in TWRP
+1. **Install** -> pick `*-tulip-fixed.zip` -> **Swipe to confirm Flash**.
+2. Return to home -> **Wipe -> Advanced Wipe** -> check **ONLY `Data`** (do NOT swipe!) -> **Repair or Change File System** -> **Change File System** -> **`F2FS`** -> **Swipe to Change**.
+3. Repeat for **ONLY `Cache`** -> **`F2FS`**.
+4. Return to **Wipe -> Format Data -> type `yes` -> Enter**.
+5. **Reboot -> System**.
 
-1. In TWRP main menu, tap **Install**.
-2. Select the ROM `.zip` file and swipe to confirm flash.
-3. Once completed, return to main menu ➔ tap **Wipe ➔ Advanced Wipe**.
-4. Check **ONLY** the **Data** box.
-5. Tap **Repair or Change File System** ➔ tap **Change File System** ➔ choose **F2FS** ➔ swipe to confirm.
-6. Return, check **Cache** ➔ tap **Repair or Change File System** ➔ choose **F2FS** ➔ swipe.
-7. Return to main menu ➔ tap **Wipe ➔ Format Data** ➔ type `yes`.
-8. Tap **Reboot ➔ System**.
+---
+
+## 6. Expected result
+
+- `fastboot devices` shows your device serial, `fastboot flash recovery` finishes with `OKAY`, and OrangeFox opens cleanly.
+- Flashing `*-tulip-fixed.zip` completes with zero `Error 1` messages.
+- After F2FS conversion + `Format Data (yes)`, the ROM boots into the Android setup screen in **3–7 minutes**.
+
+---
+
+## 7. Common mistakes
+
+| Mistake | Consequence | Fix |
+| :--- | :--- | :--- |
+| Running `fastboot reboot` normally right after flashing recovery | MIUI restores factory recovery | Run `fastboot boot recovery.img` immediately |
+| Tapping `Reboot System` before switching `Data`/`Cache` to F2FS and formatting `Data` | Phone loops straight back into OrangeFox | Boot back to OrangeFox, set `Data` + `Cache` -> `F2FS`, run `Format Data` (`yes`) |
+| Checking `Cust` in `Advanced Wipe` | Breaks or interferes with `qti_dynamic_partitions` | Never wipe `Cust`, `Persist`, or `Modem` |
+| Using OrangeFox R11.1 `Fox Addons` menu | Triggers `File doesn't exist` because `/sdcard` A17 data is encrypted | Use PC `adb sideload` or external MicroSD instead |
+
+---
+
+## 8. Troubleshooting
+
+- **Recovery has no `F2FS` button or fails with `mkfs.f2fs not found`:** Your recovery build is outdated. Flash **OrangeFox R11.1 (`fox_R11.1`)** or newer for `tulip`/`whyred`.
+- **OrangeFox R12 freezes on logo:** Flash **OrangeFox R11.1** via `fastboot flash recovery`.
+- **`Error 1: Block device cust size is too small`:** You selected an unpatched ZIP or wrong file — patch it with `scripts\patch_tulip_dynamic_rom.ps1`.
+- **More errors (`Access is denied` on driver `.bat`, Ryzen USB 3.0):** See **[Errors & Solutions](ERRORS_AND_SOLUTIONS.md)** and **[Fastboot Cheat Sheet](FASTBOOT_CHEAT_SHEET.md)**.
+
+---
+
+## 9. Recovery / rollback
+
+- **ROM fails to boot:** Hold **Volume Up + Power** to re-enter OrangeFox, flash another verified `*-tulip-fixed.zip` (such as `VoltageOS 6.0` or `Project Infinity-X v4.3`), re-apply **F2FS** on `Data`/`Cache`, and run `Format Data` (`yes`).
+- **Restore EFS/Persist/Boot:** Use OrangeFox **Restore** from your MicroSD/USB-OTG backup.
+- **Emergency return to stock MIUI:** Follow MiFlash **`clean all`** (`flash_all.bat` ONLY) in **[Backup & Restore Guide](BACKUP_AND_RESTORE.md)**.
