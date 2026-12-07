@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 476" width="100%" height="100%" role="img" aria-label="Tulip Error 1 and F2FS Bootloop Diagnostic Flow">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-label="Tulip Error 1 and F2FS Bootloop Diagnostic Flow">
   <defs>
     <style>
-      .flow-line { stroke-dasharray: 9 7; animation: dashMove 1.2s linear infinite; }
-      @keyframes dashMove { to { stroke-dashoffset: -32; } }
+      .flow-line { stroke-dasharray: 8 6; animation: dashMove 1.2s linear infinite; }
+      @keyframes dashMove { to { stroke-dashoffset: -28; } }
     </style>
     <radialGradient id="bgRad" cx="50%" cy="45%" r="65%">
       <stop offset="0%" stop-color="#19103B"/>
@@ -22,57 +22,58 @@
     </filter>
   </defs>
 
-  <rect width="920" height="476" rx="16" fill="url(#bgRad)"/>
-  <rect width="920" height="476" rx="16" fill="url(#grid32)"/>
-  <rect x="2" y="2" width="916" height="472" rx="15" fill="none" stroke="#4C1D95" stroke-width="1.6"/>
+  <rect width="1200" height="340" rx="16" fill="url(#bgRad)"/>
+  <rect width="1200" height="340" rx="16" fill="url(#grid32)"/>
+  <rect x="2" y="2" width="1196" height="336" rx="15" fill="none" stroke="#4C1D95" stroke-width="1.6"/>
 
-  <text x="32" y="42" fill="#00F0FF" font-family="ui-monospace, Consolas, monospace" font-size="16" font-weight="700" letter-spacing="1.2">BOUQUET (TULIP) · ERROR 1 &amp; F2FS BOOTLOOP PIPELINE</text>
+  <text x="26" y="42" fill="#00F0FF" font-family="ui-monospace, Consolas, monospace" font-size="17" font-weight="700" letter-spacing="1.2">BOUQUET (TULIP) · ERROR 1 &amp; F2FS BOOTLOOP PIPELINE</text>
 
   <!-- Step 1 -->
-  <g transform="translate(32, 68)">
-    <rect width="404" height="168" rx="12" fill="url(#cardGrad)" stroke="#00F0FF" stroke-width="1.6"/>
-    <text x="20" y="34" fill="#00F0FF" font-family="ui-monospace, Consolas, monospace" font-size="15" font-weight="700">STEP 1 · UNIFIED ROM ARCHIVE</text>
-    <text x="20" y="68" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="21" font-weight="700">Whyred / Bouquet ZIP</text>
-    <text x="20" y="106" fill="#CBD5E1" font-family="ui-monospace, Consolas, monospace" font-size="16">whyred cust = 832.0 MiB</text>
-    <text x="20" y="138" fill="#F59E0B" font-family="ui-monospace, Consolas, monospace" font-size="16" font-weight="700">tulip cust  = 830.8 MiB (-1 MiB)</text>
+  <g transform="translate(24, 72)">
+    <rect width="258" height="232" rx="12" fill="url(#cardGrad)" stroke="#00F0FF" stroke-width="1.8"/>
+    <text x="18" y="38" fill="#00F0FF" font-family="ui-monospace, Consolas, monospace" font-size="16" font-weight="700">1. ROM ARCHIVE</text>
+    <text x="18" y="82" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="22" font-weight="700">Bouquet / Whyred</text>
+    <text x="18" y="136" fill="#CBD5E1" font-family="ui-monospace, Consolas, monospace" font-size="17">whyred: 832.0 MiB</text>
+    <text x="18" y="172" fill="#F59E0B" font-family="ui-monospace, Consolas, monospace" font-size="17" font-weight="700">tulip:  830.8 MiB</text>
+    <text x="18" y="208" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="15">1 MiB cust mismatch</text>
   </g>
 
-  <!-- Arrow 1 -> 2 -->
-  <path d="M 436 152 L 484 152" stroke="#00F0FF" stroke-width="2.6" fill="none" class="flow-line"/>
-  <circle r="4.5" fill="#00F0FF" filter="url(#neonGlow)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M 436 152 L 484 152"/></circle>
+  <path d="M 282 188 L 318 188" stroke="#00F0FF" stroke-width="3" fill="none" class="flow-line"/>
+  <circle r="5" fill="#00F0FF" filter="url(#neonGlow)"><animateMotion dur="1.4s" repeatCount="indefinite" path="M 282 188 L 318 188"/></circle>
 
   <!-- Step 2 -->
-  <g transform="translate(484, 68)">
-    <rect width="404" height="168" rx="12" fill="url(#cardGrad)" stroke="#8B5CF6" stroke-width="1.8" filter="url(#neonGlow)"/>
-    <text x="20" y="34" fill="#A855F7" font-family="ui-monospace, Consolas, monospace" font-size="15" font-weight="700">STEP 2 · LIBLP BINARY PATCH</text>
-    <text x="20" y="68" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="20" font-weight="700">patch_tulip_dynamic_rom</text>
-    <text x="20" y="106" fill="#F59E0B" font-family="ui-monospace, Consolas, monospace" font-size="16">872,415,232 -&gt; 871,366,656 B</text>
-    <text x="20" y="138" fill="#10B981" font-family="system-ui, sans-serif" font-size="16" font-weight="700">+ 0PLA SHA-256 -&gt; *-tulip-fixed.zip</text>
+  <g transform="translate(318, 72)">
+    <rect width="270" height="232" rx="12" fill="url(#cardGrad)" stroke="#8B5CF6" stroke-width="2" filter="url(#neonGlow)"/>
+    <text x="18" y="38" fill="#A855F7" font-family="ui-monospace, Consolas, monospace" font-size="16" font-weight="700">2. LIBLP PATCH</text>
+    <text x="18" y="82" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="21" font-weight="700">patch_tulip_rom</text>
+    <text x="18" y="136" fill="#F59E0B" font-family="ui-monospace, Consolas, monospace" font-size="16" font-weight="700">0x34000000-&gt;0x33F00000</text>
+    <text x="18" y="172" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="17">+ 0PLA SHA-256</text>
+    <text x="18" y="208" fill="#10B981" font-family="ui-monospace, Consolas, monospace" font-size="16" font-weight="700">*-tulip-fixed.zip</text>
   </g>
 
-  <!-- Connector 2 -> 3 -->
-  <path d="M 686 236 L 686 258 L 234 258 L 234 280" stroke="#8B5CF6" stroke-width="2.6" fill="none" class="flow-line"/>
-  <circle r="5" fill="#8B5CF6" filter="url(#neonGlow)"><animateMotion dur="2.6s" repeatCount="indefinite" path="M 686 236 L 686 258 L 234 258 L 234 280"/></circle>
+  <path d="M 588 188 L 624 188" stroke="#8B5CF6" stroke-width="3" fill="none" class="flow-line"/>
+  <circle r="5" fill="#8B5CF6" filter="url(#neonGlow)"><animateMotion dur="1.4s" begin="-0.45s" repeatCount="indefinite" path="M 588 188 L 624 188"/></circle>
 
   <!-- Step 3 -->
-  <g transform="translate(32, 280)">
-    <rect width="404" height="168" rx="12" fill="url(#cardGrad)" stroke="#F59E0B" stroke-width="1.6"/>
-    <text x="20" y="34" fill="#F59E0B" font-family="ui-monospace, Consolas, monospace" font-size="15" font-weight="700">STEP 3 · RECOVERY + F2FS</text>
-    <text x="20" y="68" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="21" font-weight="700">OrangeFox R11.1 / TWRP</text>
-    <text x="20" y="106" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="16">1. Flash via SD or adb sideload</text>
-    <text x="20" y="138" fill="#F59E0B" font-family="system-ui, sans-serif" font-size="16" font-weight="700">2. Data &amp; Cache -&gt; F2FS + Format (yes)</text>
+  <g transform="translate(624, 72)">
+    <rect width="266" height="232" rx="12" fill="url(#cardGrad)" stroke="#F59E0B" stroke-width="1.8"/>
+    <text x="18" y="38" fill="#F59E0B" font-family="ui-monospace, Consolas, monospace" font-size="16" font-weight="700">3. RECOVERY</text>
+    <text x="18" y="82" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="21" font-weight="700">OrangeFox R11.1</text>
+    <text x="18" y="136" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="17">Flash SD / sideload</text>
+    <text x="18" y="172" fill="#F59E0B" font-family="system-ui, sans-serif" font-size="17" font-weight="700">Data/Cache -&gt; F2FS</text>
+    <text x="18" y="208" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="16">Format Data (yes)</text>
   </g>
 
-  <!-- Arrow 3 -> 4 -->
-  <path d="M 436 364 L 484 364" stroke="#10B981" stroke-width="2.6" fill="none" class="flow-line"/>
-  <circle r="4.5" fill="#10B981" filter="url(#neonGlow)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M 436 364 L 484 364"/></circle>
+  <path d="M 890 188 L 926 188" stroke="#10B981" stroke-width="3" fill="none" class="flow-line"/>
+  <circle r="5" fill="#10B981" filter="url(#neonGlow)"><animateMotion dur="1.4s" begin="-0.9s" repeatCount="indefinite" path="M 890 188 L 926 188"/></circle>
 
   <!-- Step 4 -->
-  <g transform="translate(484, 280)">
-    <rect width="404" height="168" rx="12" fill="url(#cardGrad)" stroke="#10B981" stroke-width="1.8" filter="url(#neonGlow)"/>
-    <text x="20" y="34" fill="#10B981" font-family="ui-monospace, Consolas, monospace" font-size="15" font-weight="700">STEP 4 · CLEAN BOOT OK</text>
-    <text x="20" y="68" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="21" font-weight="700">Android 15 / 16 / 17</text>
-    <text x="20" y="106" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="16">No Error 1 • No Recovery Loop</text>
-    <text x="20" y="138" fill="#10B981" font-family="ui-monospace, Consolas, monospace" font-size="16" font-weight="700">Cust, Persist &amp; IMEI Intact</text>
+  <g transform="translate(926, 72)">
+    <rect width="250" height="232" rx="12" fill="url(#cardGrad)" stroke="#10B981" stroke-width="2" filter="url(#neonGlow)"/>
+    <text x="18" y="38" fill="#10B981" font-family="ui-monospace, Consolas, monospace" font-size="16" font-weight="700">4. CLEAN BOOT</text>
+    <text x="18" y="82" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="22" font-weight="700">Android 15–17</text>
+    <text x="18" y="136" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="17">No Error 1</text>
+    <text x="18" y="172" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="17">No Recovery Loop</text>
+    <text x="18" y="208" fill="#10B981" font-family="ui-monospace, Consolas, monospace" font-size="16" font-weight="700">Cust &amp; IMEI Safe</text>
   </g>
 </svg>
