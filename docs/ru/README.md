@@ -3,7 +3,7 @@
 [![English](https://img.shields.io/badge/Language-English-00F0FF.svg?style=flat-square)](../en/README.md)
 [![Русский](https://img.shields.io/badge/Язык-Русский-8B5CF6.svg?style=flat-square)](README.md)
 
-# 📚 Оглавление документации (Русский) — `tulip-dynamic-partitions-fix`
+# 📚 Оглавление документации (Русский) — `bouquet-dynamic-partitions-fix`
 
 Полный каталог инструкций для новичков и разработчиков по исправлению **`Error 1: Block device cust size is too small`** и **F2FS-бутлупа в рекавери** на **Xiaomi Redmi Note 6 Pro (`tulip`)**.
 

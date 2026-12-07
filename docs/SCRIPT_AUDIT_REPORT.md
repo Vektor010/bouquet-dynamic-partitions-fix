@@ -1,6 +1,6 @@
 # Отчёт о критическом аудите и тестировании скриптов (SCRIPT_AUDIT_REPORT)
 
-**Проект:** tulip-dynamic-partitions-fix  
+**Проект:** bouquet-dynamic-partitions-fix *(ранее `tulip-dynamic-partitions-fix`)*  
 **Целевая платформа:** Xiaomi Redmi Note 6 Pro (`tulip` / `twolip` / `bouquet`), Qualcomm Snapdragon 636  
 **Среда выполнения:** Windows PowerShell 5.1 / .NET Framework 4.8 / Python 3.8+ / POSIX sh  
 **Дата аудита:** 21 ноября 2026 г.

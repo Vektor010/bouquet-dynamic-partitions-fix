@@ -11,7 +11,7 @@
 | **Подтверждённый Android** | Android `15`, `16`, `17` (аппаратно проверены: VoltageOS `6.0`, Infinity-X `v4.2` / `v4.3`) |
 | **Рекомендованное Recovery** | OrangeFox `R11.1` (`fox_R11.1`) — сборка R12 на части аппаратов зависает на заставке |
 | **Требования к ПК** | Windows `10/11` (чистый `.NET` — без Python) или Linux/macOS (`Python 3.8+`) |
-| **Официальный репозиторий** | [Vektor010/tulip-dynamic-partitions-fix](../../README.ru.md) |
+| **Официальный репозиторий** | [Vektor010/bouquet-dynamic-partitions-fix](../../README.ru.md) |
 
 ---
 

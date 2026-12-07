@@ -4,6 +4,16 @@ All notable technical updates to this toolkit are documented in this file.
 
 ---
 
+## [2.5.0] - 2026-12-07
+
+### Changed
+* **Repository Rename & International `bouquet` SEO Alignment:**
+  * Renamed GitHub repository from `Vektor010/tulip-dynamic-partitions-fix` to **`Vektor010/bouquet-dynamic-partitions-fix`** (preserving full Git history and automatic HTTP 301 redirect from the legacy URL).
+  * Rewrote GitHub About (`280` chars) to accurately cover `tulip`, `whyred`, `bouquet`/`SDM636`, Dynamic Partitions, `Error 1` (`Block device cust size is too small`), `F2FS` Recovery Bootloop, `Android 15/16/17`, `OrangeFox`, and `TWRP` without unverified device or Android `18` claims.
+  * Updated GitHub Topics (`bouquet`, `sdm636`, `android-rom`, `whyred`, `redmi-note-5-pro`, `tulip`, `redmi-note-6-pro`, `dynamic-partitions-fix`, etc.) and replaced legacy repository URLs across documentation.
+
+---
+
 ## [2.4.1] - 2026-12-07
 
 ### Added & Verified

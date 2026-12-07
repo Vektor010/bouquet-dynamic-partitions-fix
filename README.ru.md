@@ -2,11 +2,11 @@
 
 <img src="assets/branding/cyber_60fps_tulip_banner.svg" alt="Redmi Note 6 Pro (tulip) Dynamic Partitions Fix — Фирменный баннер Dark Cyber-Obsidian" width="100%"/>
 
-# Redmi Note 6 Pro (`tulip`) и Redmi Note 5 Pro (`whyred` / `bouquet`) — Dynamic Partitions Fix
+# Bouquet Dynamic Partitions Fix — Redmi Note 6 Pro (`tulip`) и Redmi Note 5 Pro (`whyred`)
 
-**Автоматический патчер ошибки `Error 1` (размер `cust`), исправление бутлупа F2FS и проверенный набор для `bouquet` `SDM636` Android 15–17 на Xiaomi Redmi Note 6 Pro (`tulip`) — с чёткими границами совместимости для Redmi Note 5 Pro (`whyred`).**
+**Единый инструментарий `bouquet` (`SDM636`) Dynamic Partitions, патчер ошибки `Error 1` (размер `cust`) и решение бутлупа F2FS для Android 15, 16 и 17 — проверено на Redmi Note 6 Pro (`tulip`) с чёткими границами совместимости для Redmi Note 5 Pro (`whyred`).**
 
-[![Релиз](https://img.shields.io/badge/Релиз-v2.4.1-10B981?style=flat-square&logo=github&logoColor=050814)](CHANGELOG.md)
+[![Релиз](https://img.shields.io/badge/Релиз-v2.5.0-10B981?style=flat-square&logo=github&logoColor=050814)](CHANGELOG.md)
 [![Tulip](https://img.shields.io/badge/Проверено-Redmi_Note_6_Pro_(tulip)-10B981?style=flat-square&logo=xiaomi&logoColor=050814)](#tulip-section)
 [![Whyred](https://img.shields.io/badge/Не_тестировалось-Redmi_Note_5_Pro_(whyred)-F59E0B?style=flat-square&logo=xiaomi&logoColor=050814)](#whyred-section)
 [![Bouquet](https://img.shields.io/badge/Платформа-Bouquet_SDM636_(A15--17)-8B5CF6?style=flat-square&logo=android&logoColor=050814)](#bouquet-section)
@@ -96,6 +96,7 @@
 
 * **Общая часть (`bouquet`):** платформа `SDM636`, Adreno `509`, схема разделов `A-only`, защита от отката `ARB 4`, память `eMMC 5.1` (`mmcblk0`), требование `F2FS` + `fscrypt v2` на `/data` и `/cache`.
 * **Точка расхождения (`1` МиБ разницы в `cust`):** если `bouquet`-архив хранит в `unsparse_super_empty.img` / `super_dummy.img` эталон `whyred` (`872 415 232` Б), на `whyred` он прошивается штатно, а на `tulip` падает с **`Error 1`**, пока архив не пройдёт патч под `871 366 656` Б. Аналогично общие `.rc`-файлы с условием `ro.boot.bouquet_device=whyred` отключают ИК-порт на `tulip` (исправлено в [`patches/tulip-a17-v11-fixes/`](patches/tulip-a17-v11-fixes/README.md), проверено на `tulip`, не тестировалось на `whyred`).
+* **Поддерживаемые версии Android:** подтверждённая совместимость охватывает **Android `15`, `16` и `17`** в указанных выше границах; будущие релизы вроде `Android 18+` не проверялись и как поддерживаемые не заявляются.
 
 ### Что проект исправляет и чего он НЕ делает
 
@@ -242,7 +243,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\restore_android17.ps1
 
 Подробное дерево файлов проекта представлено в [README.md](README.md#topics).
 
-**Ключевые GitHub Topics:** `tulip`, `redmi-note-6-pro`, `whyred`, `redmi-note-5-pro`, `bouquet`, `dynamic-partitions-fix`, `xiaomi`, `custom-rom`, `dynamic-partitions`, `retrofit-dynamic-partitions`, `f2fs`, `twrp`, `orangefox`, `error-1`, `update-dynamic-partitions`, `bootloop-fix`, `snapdragon-636`, `android-15`, `android-16`, `android-17`.
+**Ключевые GitHub Topics:** `bouquet`, `tulip`, `whyred`, `redmi-note-6-pro`, `redmi-note-5-pro`, `xiaomi`, `sdm636`, `dynamic-partitions`, `dynamic-partitions-fix`, `retrofit-dynamic-partitions`, `android-rom`, `orangefox`, `twrp`, `f2fs`, `error-1`, `update-dynamic-partitions`, `bootloop-fix`, `android-15`, `android-16`, `android-17`.
 
 ---
 

@@ -11,7 +11,7 @@
 | **Confirmed Android** | Android `15`, `16`, `17` (hardware-verified: VoltageOS `6.0`, Infinity-X `v4.2` / `v4.3`) |
 | **Recovery** | OrangeFox `R11.1` (`fox_R11.1`) recommended (note: R12 may freeze on splash) |
 | **PC Requirements** | Windows `10/11` (pure `.NET` — zero Python) or Linux/macOS (`Python 3.8+`) |
-| **Official Repo** | [Vektor010/tulip-dynamic-partitions-fix](../../README.md) |
+| **Official Repo** | [Vektor010/bouquet-dynamic-partitions-fix](../../README.md) |
 
 ---
 

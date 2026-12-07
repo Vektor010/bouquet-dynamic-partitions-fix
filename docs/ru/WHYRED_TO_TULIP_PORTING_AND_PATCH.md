@@ -73,7 +73,7 @@ persist.sysui.disableBlur=true
 
 ## 3. Recovery-патч после прошивки (`tulip-post-rom-fix-patch.zip`)
 
-Скачай готовый `tulip-post-rom-fix-patch.zip` из **[Релизов](https://github.com/Vektor010/tulip-dynamic-partitions-fix/releases/latest)** или собери его сам из исходника [`patch_src/`](../../patch_src/META-INF/com/google/android/update-binary):
+Скачай готовый `tulip-post-rom-fix-patch.zip` из **[Релизов](https://github.com/Vektor010/bouquet-dynamic-partitions-fix/releases/latest)** или собери его сам из исходника [`patch_src/`](../../patch_src/META-INF/com/google/android/update-binary):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\build_tulip_post_rom_patch.ps1

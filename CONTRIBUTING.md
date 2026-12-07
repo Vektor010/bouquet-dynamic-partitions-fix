@@ -1,6 +1,6 @@
 # Contributing Guidelines
 
-Thank you for helping improve the **tulip-dynamic-partitions-fix** toolkit!
+Thank you for helping improve the **bouquet-dynamic-partitions-fix** toolkit!
 
 ## How to Contribute
 1. **Reporting Bugs:**  

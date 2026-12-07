@@ -2,11 +2,11 @@
 
 <img src="assets/branding/cyber_60fps_tulip_banner.svg" alt="Redmi Note 6 Pro (tulip) Dynamic Partitions Fix — Dark Cyber-Obsidian Banner" width="100%"/>
 
-# Redmi Note 6 Pro (`tulip`) & Redmi Note 5 Pro (`whyred` / `bouquet`) Dynamic Partitions Fix
+# Bouquet Dynamic Partitions Fix — Redmi Note 6 Pro (`tulip`) & Redmi Note 5 Pro (`whyred`)
 
-**Automated `Error 1` (`cust` size mismatch) patcher, F2FS recovery bootloop guide, and verified `bouquet` `SDM636` Android 15–17 toolkit for Xiaomi Redmi Note 6 Pro (`tulip`) — with clear compatibility boundaries for Redmi Note 5 Pro (`whyred`).**
+**Unified `bouquet` (`SDM636`) Dynamic Partitions Fix, `Error 1` (`cust` size mismatch) patcher, and F2FS recovery bootloop toolkit for Android 15, 16 & 17 — hardware-tested on Xiaomi Redmi Note 6 Pro (`tulip`) with documented boundaries for Redmi Note 5 Pro (`whyred`).**
 
-[![Release](https://img.shields.io/badge/Release-v2.4.1-10B981?style=flat-square&logo=github&logoColor=050814)](CHANGELOG.md)
+[![Release](https://img.shields.io/badge/Release-v2.5.0-10B981?style=flat-square&logo=github&logoColor=050814)](CHANGELOG.md)
 [![Tulip](https://img.shields.io/badge/Tested-Redmi_Note_6_Pro_(tulip)-10B981?style=flat-square&logo=xiaomi&logoColor=050814)](#tulip-section)
 [![Whyred](https://img.shields.io/badge/Untested_Scope-Redmi_Note_5_Pro_(whyred)-F59E0B?style=flat-square&logo=xiaomi&logoColor=050814)](#whyred-section)
 [![Bouquet](https://img.shields.io/badge/Platform-Bouquet_SDM636_(A15--17)-8B5CF6?style=flat-square&logo=android&logoColor=050814)](#bouquet-section)
@@ -100,6 +100,7 @@ Unified **`bouquet`** trees package Android `15–17` for both Snapdragon `636` 
 * **Where `tulip` and `whyred` diverge (the exact `1 MiB` bug):**
   * `bouquet` builds that default `unsparse_super_empty.img` / `super_dummy.img` to `whyred`'s `872,415,232`-byte `cust` flash cleanly on `whyred` (`0` Error 1) and **abort with `Error 1` on `tulip` (`871,366,656` bytes)** unless patched with this repository's patcher or fixed at build time (`tulip_cust` / `6,236,930,048`-byte dynamic threshold).
   * Shared `/vendor/etc/init/android.hardware.ir-service.lineage.xiaomi_sdm660.rc` trees that lock IR permissions to `ro.boot.bouquet_device=whyred` break IR on `tulip` — fixed cleanly for both in [`patches/tulip-a17-v11-fixes/`](patches/tulip-a17-v11-fixes/README.md) (`Tested` on `tulip`, `Untested` on `whyred`).
+  * **Android Version Scope:** Confirmed support covers **Android `15`, `16`, and `17`** within tested/pattern limits above; future versions (`Android 18+`) are unverified and not claimed as supported.
 
 ### What This Toolkit Fixes — and What It Never Touches
 
@@ -245,7 +246,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\restore_android17.ps1
 ## 📁 Project Structure & GitHub Topics
 
 ```text
-tulip-dynamic-partitions-fix/
+bouquet-dynamic-partitions-fix/
 ├── assets/branding/          # Dark Cyber-Obsidian 60fps SVG banners, dividers & flowcharts
 ├── diagnostics/              # Runtime captures & partition layouts
 ├── docs/
@@ -260,7 +261,7 @@ tulip-dynamic-partitions-fix/
 └── tests/                    # Automated PowerShell 5.1 & Python verification suites
 ```
 
-**Indexed GitHub Topics:** `tulip`, `redmi-note-6-pro`, `whyred`, `redmi-note-5-pro`, `bouquet`, `dynamic-partitions-fix`, `xiaomi`, `custom-rom`, `dynamic-partitions`, `retrofit-dynamic-partitions`, `f2fs`, `twrp`, `orangefox`, `error-1`, `update-dynamic-partitions`, `bootloop-fix`, `snapdragon-636`, `android-15`, `android-16`, `android-17`.
+**Indexed GitHub Topics:** `bouquet`, `tulip`, `whyred`, `redmi-note-6-pro`, `redmi-note-5-pro`, `xiaomi`, `sdm636`, `dynamic-partitions`, `dynamic-partitions-fix`, `retrofit-dynamic-partitions`, `android-rom`, `orangefox`, `twrp`, `f2fs`, `error-1`, `update-dynamic-partitions`, `bootloop-fix`, `android-15`, `android-16`, `android-17`.
 
 ---
 

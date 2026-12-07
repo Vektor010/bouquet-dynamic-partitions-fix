@@ -3,7 +3,7 @@
 [![English](https://img.shields.io/badge/Language-English-00F0FF.svg?style=flat-square)](README.md)
 [![Русский](https://img.shields.io/badge/Язык-Русский-8B5CF6.svg?style=flat-square)](../ru/README.md)
 
-# 📚 Documentation Index (English) — `tulip-dynamic-partitions-fix`
+# 📚 Documentation Index (English) — `bouquet-dynamic-partitions-fix`
 
 Complete beginner-to-developer documentation hub for fixing **`Error 1: Block device cust size is too small`** and **F2FS Recovery Bootloops** on **Xiaomi Redmi Note 6 Pro (`tulip`)**.
 

@@ -73,7 +73,7 @@ persist.sysui.disableBlur=true
 
 ## 3. Post-Flash Recovery Patch (`tulip-post-rom-fix-patch.zip`)
 
-Download `tulip-post-rom-fix-patch.zip` from **[Releases](https://github.com/Vektor010/tulip-dynamic-partitions-fix/releases/latest)** or build it locally from [`patch_src/`](../../patch_src/META-INF/com/google/android/update-binary):
+Download `tulip-post-rom-fix-patch.zip` from **[Releases](https://github.com/Vektor010/bouquet-dynamic-partitions-fix/releases/latest)** or build it locally from [`patch_src/`](../../patch_src/META-INF/com/google/android/update-binary):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\build_tulip_post_rom_patch.ps1
