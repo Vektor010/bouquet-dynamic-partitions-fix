@@ -151,6 +151,7 @@ adb sideload "C:\ROMs\YourROM-tulip-fixed.zip"
 | Убрать ошибку `Error 1: Block device cust size is too small` автоматически | [Автоматический патчер](docs/ru/AUTOMATIC_PATCH_GUIDE.md) | [Automated Patcher](docs/en/AUTOMATIC_PATCH_GUIDE.md) |
 | Отредактировать байты вручную через HxD + SHA-256 | [Ручной бинарный патч](docs/ru/MANUAL_PATCH_GUIDE.md) | [Manual Binary Patch](docs/en/MANUAL_PATCH_GUIDE.md) |
 | Установить OrangeFox `R11.1` / TWRP и настроить F2FS | [Установка Recovery и F2FS](docs/ru/RECOVERY_INSTALLATION.md) | [Recovery & F2FS Guide](docs/en/RECOVERY_INSTALLATION.md) |
+| Установить GSI `.img` (OrangeFox или `fastbootd` + драйвер) | [Установка GSI](docs/ru/GSI_INSTALLATION.md) | [GSI Installation Guide](docs/en/GSI_INSTALLATION.md) |
 | Безопасные команды Fastboot, проверка `ARB 4` и порты AMD Ryzen | [Справочник Fastboot](docs/ru/FASTBOOT_CHEAT_SHEET.md) | [Fastboot Cheat Sheet](docs/en/FASTBOOT_CHEAT_SHEET.md) |
 | Разобрать ошибки 1–6 (хеш, бутлуп F2FS, зависание R12, права `.bat`) | [Ошибки и решения](docs/ru/ERRORS_AND_SOLUTIONS.md) | [Errors & Solutions](docs/en/ERRORS_AND_SOLUTIONS.md) |
 | Почему `tulip` (`871 366 656` Б) отличается от `whyred` (`872 415 232` Б) | [Устройство разделов GPT](docs/ru/PARTITIONS_EXPLAINED.md) | [Partitions Explained](docs/en/PARTITIONS_EXPLAINED.md) |

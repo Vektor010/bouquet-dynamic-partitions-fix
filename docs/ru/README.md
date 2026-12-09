@@ -20,6 +20,7 @@
 | **2** | **[Бэкап и восстановление](BACKUP_AND_RESTORE.md)** | Сделаете бэкап `EFS`, `Persist`, `Modem`, `Boot` на MicroSD/OTG + изучите безопасный откат на MIUI |
 | **3** | **[Автоматический патчер](AUTOMATIC_PATCH_GUIDE.md)** | Исправите `Error 1` в архиве Android `15/16/17` через встроенный PowerShell (`.NET`) или Python |
 | **4** | **[Установка Recovery и F2FS](RECOVERY_INSTALLATION.md)** | Поставите OrangeFox `R11.1` / TWRP, прошьёте ZIP, переведёте `Data`/`Cache` в **F2FS** и сделаете `Format Data` |
+| **5** | **[Установка GSI (для новичков)](GSI_INSTALLATION.md)** | Прошьёте ARM64 `A/B` GSI `.img` через OrangeFox (`Install Image`) или `fastbootd` с настройкой драйвера Windows |
 
 ---
 

@@ -20,6 +20,7 @@ Complete beginner-to-developer documentation hub for fixing **`Error 1: Block de
 | **2** | **[Backup & Restore Guide](BACKUP_AND_RESTORE.md)** | Back up `EFS`, `Persist`, `Modem`, and `Boot` onto MicroSD/USB-OTG + learn MiFlash `clean all` rollback |
 | **3** | **[Automated Patcher Guide](AUTOMATIC_PATCH_GUIDE.md)** | Fix `Error 1` on any Android `15/16/17` ROM ZIP with built-in Windows PowerShell (`.NET`) or Python |
 | **4** | **[Recovery Installation & F2FS Guide](RECOVERY_INSTALLATION.md)** | Flash OrangeFox `R11.1` / TWRP, install your patched ZIP, switch `Data`/`Cache` to **F2FS**, and `Format Data` |
+| **5** | **[GSI Installation Guide (Beginner)](GSI_INSTALLATION.md)** | Install ARM64 `A/B` GSI `.img` files via OrangeFox (`Install Image`) or `fastbootd` with safe Windows driver steps |
 
 ---
 

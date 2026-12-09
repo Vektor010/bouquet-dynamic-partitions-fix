@@ -155,6 +155,7 @@ adb sideload "C:\ROMs\YourROM-tulip-fixed.zip"
 | Fix `Error 1: Block device cust size is too small` automatically | [Automated Patcher](docs/en/AUTOMATIC_PATCH_GUIDE.md) | [Автоматический патчер](docs/ru/AUTOMATIC_PATCH_GUIDE.md) |
 | Hex-edit bytes yourself in HxD + SHA-256 script | [Manual Binary Patch](docs/en/MANUAL_PATCH_GUIDE.md) | [Ручной бинарный патч](docs/ru/MANUAL_PATCH_GUIDE.md) |
 | Install OrangeFox `R11.1` / TWRP & convert to F2FS | [Recovery & F2FS Guide](docs/en/RECOVERY_INSTALLATION.md) | [Установка Recovery и F2FS](docs/ru/RECOVERY_INSTALLATION.md) |
+| Install ARM64 `A/B` GSI `.img` (OrangeFox / `fastbootd`) | [GSI Installation Guide](docs/en/GSI_INSTALLATION.md) | [Установка GSI](docs/ru/GSI_INSTALLATION.md) |
 | Safe Fastboot commands, `ARB 4` check & Ryzen USB fix | [Fastboot Cheat Sheet](docs/en/FASTBOOT_CHEAT_SHEET.md) | [Справочник Fastboot](docs/ru/FASTBOOT_CHEAT_SHEET.md) |
 | Fix Errors 1–6 (checksum, F2FS bootloop, R12 hang, `.bat` rights) | [Errors & Solutions](docs/en/ERRORS_AND_SOLUTIONS.md) | [Ошибки и решения](docs/ru/ERRORS_AND_SOLUTIONS.md) |
 | Why `tulip` (`871,366,656` B) differs from `whyred` (`872,415,232` B) | [Partitions Explained](docs/en/PARTITIONS_EXPLAINED.md) | [Устройство разделов GPT](docs/ru/PARTITIONS_EXPLAINED.md) |
